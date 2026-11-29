@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شجرة عائلة آل الجفري</title>
+<meta name="description" content="شجرة عائلة تفاعلية لنسب السادة آل الجفري من مشجرة السادة بني علوي">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:image" content="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<style>
+:root{
+  --bg:#f3ead8; --bg-2:#ebdfc6; --surface:#fffaf0; --surface-2:#f7eedb;
+  --ink:#2b2117; --ink-2:#5e4d39; --muted:#8a7860;
+  --gold:#a98132; --gold-2:#c79e4a; --gold-soft:#efe0b8;
+  --green:#1d5a47; --green-2:#2f7a60; --green-soft:#dcebe2;
+  --line:#c6b088; --lineage:#b8862b; --danger:#a23b2a;
+  --shadow:0 1px 2px rgba(70,45,10,.08),0 6px 18px rgba(70,45,10,.08);
+  --shadow-lg:0 20px 50px rgba(40,25,5,.25);
+  --radius:14px;
+  --font-ui:"IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-name:"Amiri","Traditional Arabic",serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#13110d; --bg-2:#1a1712; --surface:#221e17; --surface-2:#2b261d;
+    --ink:#f1e6cf; --ink-2:#cdbb98; --muted:#9a8a6c;
+    --gold:#d6b25e; --gold-2:#e4c574; --gold-soft:#3f3420;
+    --green:#5fb08e; --green-2:#7cc4a5; --green-soft:#1d3229;
+    --line:#5b4d34; --lineage:#e2b75a; --danger:#e07a64;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13110d; --bg-2:#1a1712; --surface:#221e17; --surface-2:#2b261d;
+  --ink:#f1e6cf; --ink-2:#cdbb98; --muted:#9a8a6c;
+  --gold:#d6b25e; --gold-2:#e4c574; --gold-soft:#3f3420;
+  --green:#5fb08e; --green-2:#7cc4a5; --green-soft:#1d3229;
+  --line:#5b4d34; --lineage:#e2b75a; --danger:#e07a64;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;overflow:hidden;-webkit-font-smoothing:antialiased}
+[v-cloak]{display:none}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+#app{display:flex;flex-direction:column;height:100dvh}
+
+/* ---------- header ---------- */
+.topbar{display:flex;align-items:center;gap:16px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:30}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:54px;height:54px;flex:none;display:grid;place-items:center}
+.logo img,.logo .logo-svg,.logo .logo-svg svg{width:100%;height:100%;object-fit:contain;display:block}
+.brand-text{min-width:0}
+.brand-text h1{margin:0;font-family:var(--font-name);font-size:23px;line-height:1.2;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text p{margin:2px 0 0;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{position:relative;flex:1;max-width:420px;margin-inline-start:auto}
+.search input{width:100%;height:40px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:0 40px 0 14px;outline:none}
+.search input:focus{border-color:var(--gold);background:var(--surface)}
+.search .s-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.results{position:absolute;top:calc(100% + 6px);inset-inline:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);list-style:none;margin:0;padding:6px;max-height:60vh;overflow:auto}
+.results.empty{padding:14px;color:var(--muted);text-align:center;font-size:14px}
+.results button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:right;background:none;border:0;border-radius:8px;padding:8px 10px}
+.results button:hover{background:var(--surface-2)}
+.results b{font-family:var(--font-name);font-size:17px}
+.results span{grid-column:1;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.results em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;color:var(--gold)}
+.actions{display:flex;gap:6px;align-items:center}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--surface-2)}
+.icon-btn:hover{border-color:var(--gold)}
+.menu-wrap{position:relative}
+.menu{position:absolute;top:calc(100% + 6px);left:0;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;display:flex;flex-direction:column}
+.menu button{background:none;border:0;text-align:right;padding:9px 12px;border-radius:8px;font-size:14px}
+.menu button:hover:not(:disabled){background:var(--surface-2)}
+.menu button:disabled{opacity:.45;cursor:default}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.menu .danger{color:var(--danger)}
+
+/* ---------- main ---------- */
+.main{flex:1;display:flex;min-height:0;position:relative}
+.viewport{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background-color:var(--bg);
+  background-image:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1.4px);
+  background-size:22px 22px}
+.viewport.dragging{cursor:grabbing}
+.stage{position:absolute;top:0;left:0;transform-origin:0 0;direction:ltr;will-change:transform}
+.stage.animating{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.edges{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
+.edges path{fill:none;stroke:var(--line);stroke-width:1.7}
+.edges path.lineage{stroke:var(--lineage);stroke-width:3}
+
+/* ---------- nodes ---------- */
+.node{position:absolute;direction:rtl;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px 14px;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s,background-color .15s}
+.node:hover{border-color:var(--gold)}
+.node.lineage{background:var(--surface-2);border-color:var(--gold-2)}
+.node.selected{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 38%,transparent),var(--shadow)}
+.node.custom{border-color:var(--green-2)}
+.node.pending{border-style:dashed;border-color:var(--green-2);background:color-mix(in srgb,var(--green-soft) 45%,var(--surface))}
+.node.pending.selected{border-style:solid}
+.node.moving{cursor:grabbing;z-index:4;box-shadow:var(--shadow-lg);transition:none}
+.node.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green-2) 70%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.gen{position:absolute;top:-11px;right:-11px;min-width:25px;height:25px;padding:0 5px;border-radius:999px;background:var(--surface);border:1px solid var(--gold);color:var(--gold);
+  font-size:11.5px;font-weight:600;display:grid;place-items:center;line-height:1}
+.n-honor{font-size:10.5px;color:var(--gold);line-height:1.2}
+.n-title{font-family:var(--font-name);font-weight:700;font-size:19px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n-meta{font-size:11px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.node.prophet{background:linear-gradient(160deg,#1f6550,#0f3a2e);border:1.5px solid #c9a24f;color:#f7e9c4}
+.node.prophet .n-title{font-size:23px}
+.node.prophet .n-title .pbuh{color:#e8cf8a}
+.node.prophet .n-meta{color:#cfe1d6}
+.node.prophet .gen{background:#0f3a2e;color:#e8cf8a;border-color:#c9a24f}
+.node.couple{flex-direction:row;gap:0;padding:6px 6px}
+.node.couple .half{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 8px}
+.node.couple .sep{width:1px;align-self:stretch;margin:8px 0;background:var(--line);position:relative}
+.node.couple .sep::after{content:"";position:absolute;top:50%;left:50%;width:9px;height:9px;transform:translate(-50%,-50%) rotate(45deg);background:var(--surface);border:1px solid var(--gold)}
+.node-toggle{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);min-width:24px;height:24px;padding:0 6px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;display:grid;place-items:center;line-height:1;z-index:2}
+.node-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.node-toggle.closed{background:var(--gold);border-color:var(--gold);color:var(--surface)}
+.node-add{position:absolute;top:-11px;left:-11px;width:25px;height:25px;border-radius:999px;border:0;background:var(--green);color:#fff;font-size:17px;line-height:1;
+  display:grid;place-items:center;opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s;box-shadow:var(--shadow)}
+.node:hover .node-add,.node.selected .node-add{opacity:1;transform:scale(1)}
+@media (hover:none){.node-add{display:none}}
+
+/* ---------- canvas controls ---------- */
+.controls{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;z-index:5}
+.controls button{width:42px;height:40px;border:0;background:none;display:grid;place-items:center;color:var(--ink-2)}
+.controls button+button{border-top:1px solid var(--line)}
+.controls button:hover{background:var(--surface-2);color:var(--gold)}
+.controls button.active{background:var(--gold-soft);color:var(--gold)}
+.zoom-level{font-size:11px;color:var(--muted);text-align:center;padding:4px 0;border-top:1px solid var(--line)}
+.minimap{position:absolute;left:16px;top:16px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:var(--shadow);z-index:5;cursor:pointer;touch-action:none}
+.minimap svg{display:block}
+.minimap rect.mm-node{fill:var(--gold-2);opacity:.75}
+.minimap rect.mm-node.pending{fill:var(--green-2);opacity:1}
+.minimap rect.mm-view{fill:color-mix(in srgb,var(--gold) 14%,transparent);stroke:var(--gold);stroke-width:1.5}
+.hint{position:absolute;right:16px;bottom:16px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--surface) 80%,transparent);padding:5px 10px;border-radius:999px;border:1px solid var(--line);pointer-events:none}
+
+/* ---------- side panel ---------- */
+.panel{width:370px;flex:none;background:var(--surface);border-inline-end:1px solid var(--line);overflow-y:auto;position:relative;z-index:10;padding:22px 22px 28px}
+.panel-close{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:none;font-size:22px;line-height:1;color:var(--muted)}
+.panel-close:hover{border-color:var(--line);color:var(--ink)}
+.p-gen{display:inline-block;font-size:12px;font-weight:600;color:var(--gold);background:var(--gold-soft);padding:3px 10px;border-radius:999px}
+.panel h2{font-family:var(--font-name);font-size:30px;line-height:1.3;margin:10px 0 2px}
+.panel h2 small{font-size:15px;color:var(--gold);font-family:var(--font-ui);font-weight:500}
+.p-spouse{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.p-spouse b{font-family:var(--font-name);font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-size:12.5px;padding:4px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2)}
+.chip-doc{border-color:var(--gold);color:var(--gold)}
+.chip-added{border-color:var(--green-2);color:var(--green);background:var(--green-soft)}
+.chip-pending{border-color:var(--green-2);border-style:dashed;color:var(--green)}
+.p-note{margin:12px 0 0;color:var(--ink-2);font-size:14px;line-height:1.7;white-space:pre-line}
+.p-actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{border-color:var(--danger)}
+.p-sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.p-sec h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.nasab{font-family:var(--font-name);font-size:18px;line-height:2;margin:0;color:var(--ink)}
+.link{background:none;border:0;padding:0;margin-top:8px;color:var(--gold);font-size:13px;font-weight:500}
+.link:hover{text-decoration:underline}
+.kids{display:flex;flex-wrap:wrap;gap:6px}
+.kid{font-family:var(--font-name);font-size:17px;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2)}
+.kid:hover{border-color:var(--gold)}
+.kid.pending{border-style:dashed;border-color:var(--green-2)}
+.timeline{list-style:none;margin:0;padding:0;position:relative}
+.timeline::before{content:"";position:absolute;top:12px;bottom:12px;right:13px;width:1px;background:var(--line)}
+.timeline button{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;width:100%;text-align:right;font-family:var(--font-name);font-size:17px}
+.timeline button:hover{color:var(--gold)}
+.t-gen{position:relative;flex:none;width:27px;height:27px;border-radius:999px;border:1px solid var(--gold);background:var(--surface);color:var(--gold);font-family:var(--font-ui);font-size:11px;font-weight:600;display:grid;place-items:center}
+.ov-logo{width:104px;height:104px;margin:6px auto 10px}
+.ov-head{text-align:center}
+.ov-head h2{font-size:28px;margin:0}
+.ov-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:24px;font-weight:600;color:var(--gold);line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.ov-text{font-size:14.5px;line-height:1.9;color:var(--ink-2);margin:0}
+.howto{margin:0;padding-inline-start:20px;font-size:14px;line-height:1.9;color:var(--ink-2)}
+.ref{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.8;color:var(--ink)}
+.ref b{display:block;color:var(--gold);font-size:12px;margin-bottom:2px}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(20,14,5,.45);display:grid;place-items:center;padding:16px;z-index:100}
+.dialog{width:100%;max-width:470px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border-radius:18px;box-shadow:var(--shadow-lg);padding:22px}
+.dialog h2{margin:0;font-family:var(--font-name);font-size:26px}
+.d-sub{margin:4px 0 14px;color:var(--muted);font-size:13.5px;line-height:1.7}
+.d-sub b{font-family:var(--font-name);font-size:16px;color:var(--ink-2);font-weight:700}
+.field{display:flex;flex-direction:column;gap:5px;margin-top:12px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.field input,.field textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:9px 12px;font-size:15px;outline:none;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--gold);background:var(--surface)}
+.field input.big{font-family:var(--font-name);font-size:20px;padding:6px 12px}
+.req{color:var(--danger)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:inline-flex;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{padding:7px 18px;cursor:pointer;font-size:14px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label.on{background:var(--green);color:#fff}
+.preview{margin-top:14px;background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-family:var(--font-name);font-size:16px;line-height:1.8}
+.preview span{font-family:var(--font-ui);font-size:12px;color:var(--muted);display:block}
+.d-actions{display:flex;gap:8px;margin-top:18px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;box-shadow:var(--shadow-lg);z-index:200;max-width:calc(100vw - 32px)}
+.fade-enter-active,.fade-leave-active{transition:opacity .2s,transform .2s}
+.fade-enter-from,.fade-leave-to{opacity:0;transform:translate(-50%,8px)}
+
+/* ---------- logo / save / loading ---------- */
+.logo{border-radius:50%}
+.logo img{filter:drop-shadow(0 1px 2px rgba(60,40,10,.15))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo{background:#f7f4ec;padding:3px}}
+:root[data-theme="dark"] .logo{background:#f7f4ec;padding:3px}
+.ov-logo{width:150px;height:150px}
+.save-btn{background:var(--green);border-color:var(--green);color:#fff;white-space:nowrap}
+.save-btn:hover{filter:brightness(1.08)}
+.save-btn .badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:var(--green);font-size:12px;font-weight:600;display:grid;place-items:center}
+.save-note{background:var(--green-soft);border:1px solid var(--green-2);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.8;margin-bottom:16px}
+.save-note b{display:block}
+.save-note code{direction:ltr;unicode-bidi:embed;background:var(--surface);padding:0 5px;border-radius:4px}
+.save-note .btn{margin-top:8px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:24px;color:var(--ink-2)}
+.spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-error{max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow);cursor:default}
+.load-error h2{margin:0 0 8px;font-family:var(--font-name);font-size:24px}
+.load-error p{margin:0 0 10px;line-height:1.8}
+.load-error .muted{color:var(--muted);font-size:14px}
+
+/* ---------- responsive ---------- */
+@media (max-width:899px){
+  .panel{position:fixed;inset:auto 0 0 0;width:auto;max-height:62dvh;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);z-index:40;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}
+  .panel::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;border-radius:4px;background:var(--line);transform:translateX(-50%)}
+  .hint{display:none}
+}
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap;gap:10px;padding:10px 16px}
+  .brand{flex:1}
+  .logo{width:44px;height:44px}
+  .brand{min-width:0}
+  .brand-text h1{font-size:17px;white-space:normal;line-height:1.35}
+  .brand-text p{font-size:11.5px}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .save-btn{padding:0 10px}
+  .save-label{display:none}
+  .controls{left:12px;bottom:12px}
+  .minimap{left:12px;top:12px}
+  .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app" v-cloak></div>
+
+<script type="text/x-template" id="tpl">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" v-if="logoOk"><img :src="LOGO_FILE" alt="شعار عائلة آل الجفري" @error="logoOk = false"></div>
+      <div class="brand-text">
+        <h1>{{ meta.title }}</h1>
+        <p>{{ meta.subtitle }} · {{ ar(stats.count) }} فرداً · {{ ar(stats.gens) }} جيلاً</p>
+      </div>
+    </div>
+
+    <div class="search">
+      <svg class="s-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input v-model="query" type="search" placeholder="ابحث عن اسم أو نسب… (مثال: عمرو بن حسن)" aria-label="بحث"
+             @focus="searchFocus = true" @blur="searchFocus = false" @keydown.enter.prevent="results[0] && goTo(results[0].id)" @keydown.esc="query = ''">
+      <ul v-if="searchFocus && query.trim() && results.length" class="results">
+        <li v-for="r in results" :key="r.id">
+          <button @mousedown.prevent="goTo(r.id)"><b>{{ r.title }}</b><span>{{ r.short }}</span><em>الجيل {{ ar(r.gen) }}</em></button>
+        </li>
+      </ul>
+      <div v-else-if="searchFocus && query.trim()" class="results empty">لا توجد نتائج مطابقة</div>
+    </div>
+
+    <div class="actions">
+      <button v-if="pending.count" class="btn save-btn" title="تنزيل family.json بعد التعديلات" @click="exportData">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        <span class="save-label">حفظ family.json</span>
+        <span class="badge">{{ ar(pending.count) }}</span>
+      </button>
+      <button class="icon-btn" title="عن الشجرة" aria-label="عن الشجرة" @click="showOverview">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      </button>
+      <button class="icon-btn" title="تبديل الوضع الليلي" aria-label="تبديل الوضع الليلي" @click="toggleTheme">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+      </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" title="خيارات" aria-label="خيارات" @click="menuOpen = !menuOpen">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+        <div v-if="menuOpen" class="menu" @click="menuOpen = false">
+          <button @click="exportData" :disabled="!loaded">تنزيل family.json</button>
+          <button @click="$refs.importInput.click()">فتح ملف family.json…</button>
+          <button @click="discardChanges" :disabled="!pending.count" class="danger">التراجع عن التغييرات غير المحفوظة</button>
+          <hr>
+          <button @click="expandAll">فتح كل الفروع</button>
+          <button @click="collapseAll">طي كل الفروع</button>
+          <button @click="resetLayout" :disabled="!hasOffsets">إعادة الترتيب التلقائي</button>
+        </div>
+      </div>
+      <input type="file" ref="importInput" accept=".json,application/json" hidden @change="importData">
+    </div>
+  </header>
+
+  <main class="main">
+    <aside v-if="panelOpen && loaded" class="panel">
+      <button class="panel-close" aria-label="إغلاق" @click="closePanel">×</button>
+
+      <template v-if="sel">
+        <span class="p-gen">الجيل {{ ar(sel.gen) }}</span>
+        <h2>{{ sel.title }} <small v-if="sel.honor">{{ sel.honor }}</small></h2>
+        <p v-if="sel.spouse" class="p-spouse">وزوجها <b>{{ sel.spouse.name }}</b> <small>{{ sel.spouse.honor }}</small> — ت {{ sel.spouse.death }}</p>
+        <div class="chips">
+          <span v-if="sel.sub" class="chip">{{ sel.sub }}</span>
+          <span v-if="sel.birth" class="chip">وُلد {{ sel.birth }}</span>
+          <span v-if="sel.death" class="chip">ت {{ sel.death }}</span>
+          <span v-if="sel.verified" class="chip chip-doc">موثّق في المشجرة</span>
+          <span v-else-if="pending.ids.has(sel.id)" class="chip chip-pending">غير محفوظ في family.json</span>
+          <span v-else class="chip chip-added">مُضاف</span>
+        </div>
+        <p v-if="sel.note" class="p-note">{{ sel.note }}</p>
+
+        <div class="p-actions">
+          <button class="btn primary" @click="openAdd(sel.id)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            إضافة ابن
+          </button>
+          <button v-if="!sel.verified" class="btn" @click="openEdit(sel.id)">تعديل</button>
+          <button v-if="!sel.verified" class="btn danger" @click="removeNode(sel.id)">حذف</button>
+          <button v-if="sel.childCount" class="btn" @click="toggleCollapse(sel.id)">{{ collapsed.has(sel.id) ? 'إظهار الفرع' : 'طي الفرع' }}</button>
+        </div>
+
+        <section class="p-sec">
+          <h3>النسب الكامل</h3>
+          <p class="nasab">{{ sel.nasab }}</p>
+          <button class="link" @click="copy(sel.nasab)">نسخ النسب</button>
+        </section>
+
+        <section v-if="sel.children.length" class="p-sec">
+          <h3>{{ sel.gender === 'f' ? 'أبناؤها' : 'أبناؤه' }} ({{ ar(sel.children.length) }})</h3>
+          <div class="kids">
+            <button v-for="c in sel.children" :key="c.id" class="kid" :class="{ pending: pending.ids.has(c.id) }" @click="goTo(c.id)">{{ c.title }}</button>
+          </div>
+        </section>
+
+        <section v-if="sel.ancestors.length" class="p-sec">
+          <h3>سلسلة الآباء والأجداد</h3>
+          <ol class="timeline">
+            <li v-for="a in sel.ancestors" :key="a.id">
+              <button @click="goTo(a.id)"><span class="t-gen">{{ ar(a.gen) }}</span>{{ a.title }}</button>
+            </li>
+          </ol>
+        </section>
+      </template>
+
+      <template v-else>
+        <div class="ov-head">
+          <div class="logo ov-logo" v-if="logoOk"><img :src="LOGO_FILE" alt="شعار عائلة آل الجفري" @error="logoOk = false"></div>
+          <h2>{{ meta.title }}</h2>
+          <p>{{ meta.subtitle }}</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>{{ ar(stats.count) }}</b><span>فرداً</span></div>
+          <div class="stat"><b>{{ ar(stats.gens) }}</b><span>جيلاً</span></div>
+          <div class="stat"><b>{{ ar(pending.count) }}</b><span>تغيير غير محفوظ</span></div>
+        </div>
+        <div v-if="pending.count" class="save-note">
+          <b>لديك {{ ar(pending.count) }} تغيير لم يُحفظ في الملف بعد.</b>
+          نزّل <code>family.json</code> وارفعه إلى المستودع مكان الملف القديم ليظهر لكل أفراد العائلة.
+          <button class="btn primary" @click="exportData">تنزيل family.json</button>
+        </div>
+        <p class="ov-text">{{ meta.intro }}</p>
+        <div class="p-actions">
+          <button class="btn primary" @click="goTo(latestId)">انتقل إلى آخر جيل</button>
+          <button class="btn" @click="goTo(rootId)">بداية الشجرة</button>
+        </div>
+        <section class="p-sec">
+          <h3>طريقة الاستخدام</h3>
+          <ol class="howto">
+            <li>اضغط على أي اسم لعرض نسبه الكامل وأبنائه.</li>
+            <li>اسحب أي بطاقة لتحريكها مع فرعها، واسحب الخلفية للتنقل.</li>
+            <li>زر <b>−</b> أسفل البطاقة يطوي الفرع، و<b>+</b> يُظهره.</li>
+            <li>اضغط «إضافة ابن» لإضافة فرد جديد تحت أبيه.</li>
+            <li>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
+          </ol>
+        </section>
+        <section class="p-sec">
+          <div class="ref"><b>مرجع الإثبات</b>{{ meta.reference }}</div>
+        </section>
+      </template>
+    </aside>
+
+    <section class="viewport" ref="viewport" :class="{ dragging }" @pointerdown="onPointerDown">
+      <div v-if="loaded" class="stage" :class="{ animating }" :style="stageStyle">
+        <svg class="edges" :width="layout.x1" :height="layout.y1">
+          <path v-for="e in edges" :key="e.id" :d="e.d" :class="{ lineage: e.lineage }"/>
+        </svg>
+
+        <div v-for="p in placed" :key="p.id" class="node" :data-id="p.id"
+             :class="{ prophet: p.n.special === 'prophet', couple: !!p.n.spouse, custom: !p.n.verified, pending: pending.ids.has(p.id), selected: p.id === selectedId, lineage: lineageSet.has(p.id) && p.id !== selectedId, flash: p.id === flashId, moving: p.id === movingId }"
+             :style="{ left: (p.x - p.w / 2) + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' }"
+             @click="onNodeClick(p.id)">
+          <span class="gen">{{ ar(p.gen) }}</span>
+
+          <template v-if="p.n.spouse">
+            <div class="half">
+              <span class="n-honor">{{ p.n.honor }}</span>
+              <span class="n-title">{{ p.title }}</span>
+              <span class="n-meta">ت {{ p.n.death }}</span>
+            </div>
+            <span class="sep"></span>
+            <div class="half">
+              <span class="n-honor">{{ p.n.spouse.honor }}</span>
+              <span class="n-title">{{ p.n.spouse.name }}</span>
+              <span class="n-meta">ت {{ p.n.spouse.death }}</span>
+            </div>
+          </template>
+          <template v-else-if="p.n.special === 'prophet'">
+            <span class="n-title">{{ p.title }} <span class="pbuh">{{ p.n.honor }}</span></span>
+            <span class="n-meta">ت {{ p.n.death }}</span>
+          </template>
+          <template v-else>
+            <span v-if="p.n.honor" class="n-honor">{{ p.n.honor }}</span>
+            <span class="n-title">{{ p.title }}</span>
+            <span v-if="p.meta" class="n-meta">{{ p.meta }}</span>
+          </template>
+
+          <button class="node-add" title="إضافة ابن" aria-label="إضافة ابن" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
+          <button v-if="p.kids" class="node-toggle" :class="{ closed: p.collapsed }" :title="p.collapsed ? 'إظهار الفرع' : 'طي الفرع'"
+                  @pointerdown.stop @click.stop="toggleCollapse(p.id)">{{ p.collapsed ? '+' + ar(p.hidden) : '−' }}</button>
+        </div>
+      </div>
+
+      <div v-if="!loaded" class="loading">
+        <template v-if="!loadError">
+          <div class="spinner"></div>
+          <p>جارٍ تحميل شجرة العائلة…</p>
+        </template>
+        <div v-else class="load-error">
+          <h2>تعذّر تحميل ملف family.json</h2>
+          <p>{{ loadError }}</p>
+          <p class="muted">إذا فتحت الصفحة مباشرة من جهازك (file://) فالمتصفح يمنع قراءة الملف. افتحها عبر GitHub Pages أو خادم محلي، أو اختر الملف يدوياً:</p>
+          <button class="btn primary" @click="$refs.importInput.click()">اختيار family.json</button>
+        </div>
+      </div>
+
+      <template v-if="loaded">
+        <div class="minimap" :style="{ width: mini.w + 12 + 'px' }" @pointerdown.stop="onMiniDown" title="خريطة مصغّرة">
+          <svg :width="mini.w" :height="mini.h">
+            <rect v-for="p in placed" :key="p.id" class="mm-node" :class="{ pending: pending.ids.has(p.id) }"
+                  :x="(p.x - p.w / 2 - layout.x0) * mini.s" :y="(p.y - layout.y0) * mini.s" :width="Math.max(2, p.w * mini.s)" :height="Math.max(2, p.h * mini.s)" rx="1"/>
+            <rect class="mm-view" :x="mini.vx" :y="mini.vy" :width="mini.vw" :height="mini.vh" rx="2"/>
+          </svg>
+        </div>
+
+        <div class="controls">
+          <button title="تكبير" aria-label="تكبير" @click="zoomBy(1.25)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button title="تصغير" aria-label="تصغير" @click="zoomBy(0.8)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <button title="عرض الشجرة كاملة" aria-label="عرض الشجرة كاملة" @click="fitAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button title="بداية الشجرة" aria-label="بداية الشجرة" @click="goTo(rootId)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          <button title="آخر جيل" aria-label="آخر جيل" @click="goTo(latestId)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+          <button :class="{ active: locked }" :title="locked ? 'تحريك البطاقات مقفل — اضغط للسماح' : 'تحريك البطاقات مسموح — اضغط للقفل'" :aria-label="locked ? 'السماح بتحريك البطاقات' : 'قفل تحريك البطاقات'" @click="toggleLock">
+            <svg v-if="locked" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+          </button>
+          <button v-if="hasOffsets" title="إعادة الترتيب التلقائي" aria-label="إعادة الترتيب التلقائي" @click="resetLayout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
+          <div class="zoom-level">{{ ar(Math.round(k * 100)) }}٪</div>
+        </div>
+        <div class="hint">{{ locked ? 'اسحب للتنقل' : 'اسحب البطاقة لتحريكها · اسحب الخلفية للتنقل' }} · Ctrl + العجلة للتكبير</div>
+      </template>
+    </section>
+  </main>
+
+  <div v-if="modal" class="overlay" @click.self="modal = null">
+    <form class="dialog" @submit.prevent="saveModal">
+      <h2>{{ modal.mode === 'add' ? (modal.form.gender === 'f' ? 'إضافة ابنة جديدة' : 'إضافة ابن جديد') : 'تعديل البيانات' }}</h2>
+      <p v-if="modal.mode === 'add'" class="d-sub">{{ modal.form.gender === 'f' ? 'ابنة' : 'ابن' }}: <b>{{ parentShort }}</b></p>
+      <p v-else class="d-sub">الجيل {{ ar(genOf(modal.id)) }}</p>
+
+      <label class="field"><span>الاسم <span class="req">*</span></span>
+        <input id="f-name" class="big" v-model="modal.form.name" required maxlength="40" placeholder="مثال: أحمد" autocomplete="off">
+      </label>
+      <div class="seg" role="radiogroup">
+        <label :class="{ on: modal.form.gender === 'm' }"><input type="radio" value="m" v-model="modal.form.gender">ابن</label>
+        <label :class="{ on: modal.form.gender === 'f' }"><input type="radio" value="f" v-model="modal.form.gender">ابنة</label>
+      </div>
+      <label class="field">اللقب
+        <input v-model="modal.form.laqab" maxlength="40" placeholder="اختياري" autocomplete="off">
+      </label>
+      <div class="row2">
+        <label class="field">سنة الميلاد
+          <input v-model="modal.form.birth" maxlength="30" placeholder="مثال: ١٤٢٠هـ" autocomplete="off">
+        </label>
+        <label class="field">الوفاة
+          <input v-model="modal.form.death" maxlength="40" placeholder="اتركه فارغاً إن كان حيّاً" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">ملاحظات
+        <textarea v-model="modal.form.note" rows="2" maxlength="400" placeholder="اختياري"></textarea>
+      </label>
+      <div v-if="modal.form.name.trim()" class="preview"><span>معاينة النسب</span>{{ previewNasab }}</div>
+      <div class="d-actions">
+        <button type="submit" class="btn primary">حفظ</button>
+        <button type="button" class="btn" @click="modal = null">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
+  <transition name="fade"><div v-if="toast" class="toast" role="status">{{ toast }}</div></transition>
+</script>
+
+<script>
+/* =====================================================================
+   شجرة العائلة — البيانات في family.json والشعار في logo.png
+   ===================================================================== */
+const DATA_FILE = 'family.json';
+const LOGO_FILE = 'logo.png';
+
+const KEYS = {
+  ops: 'familyTree.ops.v2',            // تغييرات لم تُحفظ في family.json بعد
+  offsets: 'familyTree.offsets.v2',    // مواضع البطاقات بعد تحريكها
+  collapsed: 'familyTree.collapsed.v2',
+  locked: 'familyTree.locked.v2',
+  theme: 'familyTree.theme',
+};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  json(k, fallback) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fallback : v; } catch (e) { return fallback; } },
+};
+
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const ar = n => String(n).replace(/\d/g, d => AR_DIGITS[d]);
+const norm = s => (s || '')
+  .replace(/[ً-ٰٟـ]/g, '')
+  .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/\s+/g, '');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const titleOf = n => n.display || (n.name + (n.laqab ? ' ' + n.laqab : ''));
+const nasabNameOf = n => n.nasabName || titleOf(n);
+const cleanDeath = s => (s || '').trim().replace(/^(ت|توفي|توفى)\.?\s+/, '');
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const EDITABLE = ['name', 'laqab', 'gender', 'birth', 'death', 'note'];
+
+// عضو يُضاف من الواجهة: نحفظ الحقول المسموح بها فقط
+function cleanMember(n) {
+  const m = { id: str(n.id, 40), parent: str(n.parent, 40), name: str(n.name, 40) };
+  const laqab = str(n.laqab, 40), birth = str(n.birth, 30), death = cleanDeath(str(n.death, 40)), note = str(n.note, 400);
+  if (laqab) m.laqab = laqab;
+  m.gender = n.gender === 'f' ? 'f' : 'm';
+  if (birth) m.birth = birth;
+  if (death) m.death = death;
+  if (note) m.note = note;
+  if (n.addedAt) m.addedAt = str(n.addedAt, 30);
+  return m;
+}
+// عضو مقروء من family.json
+function normalizeMember(n) {
+  if (!n || typeof n !== 'object' || typeof n.id !== 'string' || typeof n.name !== 'string') return null;
+  const m = { ...n };
+  m.parent = typeof n.parent === 'string' && n.parent ? n.parent : null;
+  m.gender = n.gender === 'f' ? 'f' : 'm';
+  m.verified = n.verified === true;
+  return m;
+}
+// تنسيق الملف: عضو في كل سطر حتى تكون الفروقات في GitHub واضحة
+function formatFile(data) {
+  const meta = JSON.stringify(data.meta || {}, null, 2).replace(/\n/g, '\n  ');
+  const lines = ['{', '  "meta": ' + meta + ',', '  "updatedAt": ' + JSON.stringify(data.updatedAt) + ','];
+  if (data.layout && Object.keys(data.layout).length) lines.push('  "layout": ' + JSON.stringify(data.layout) + ',');
+  lines.push('  "members": [');
+  lines.push(data.members.map(m => '    ' + JSON.stringify(m)).join(',\n'));
+  lines.push('  ]', '}');
+  return lines.join('\n') + '\n';
+}
+const sameMember = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const SIZES = { node: [176, 78], couple: [350, 84], prophet: [250, 94] };
+const sizeOf = n => n.special === 'prophet' ? SIZES.prophet : n.spouse ? SIZES.couple : SIZES.node;
+const GAP_X = 30, ROW_H = 138, PAD = 70, MIN_K = 0.1, MAX_K = 2.5;
+const MINI_W = 120, MINI_H = 190;
+
+const { createApp, ref, computed, watch, onMounted, onBeforeUnmount, nextTick } = Vue;
+
+createApp({
+  template: '#tpl',
+  setup() {
+    // ---------- state ----------
+    const fileData = ref(null);
+    const loaded = ref(false);
+    const loadError = ref('');
+    const ops = ref(store.json(KEYS.ops, []));
+    const offsets = ref(store.json(KEYS.offsets, null));       // null = استخدم ترتيب الملف
+    const collapsed = ref(new Set(store.json(KEYS.collapsed, [])));
+    const locked = ref(store.get(KEYS.locked) === '1');
+    const selectedId = ref(null);
+    const panelOpen = ref(window.innerWidth >= 900);
+    const query = ref('');
+    const searchFocus = ref(false);
+    const menuOpen = ref(false);
+    const modal = ref(null);
+    const toast = ref('');
+    const flashId = ref(null);
+    const movingId = ref(null);
+    const logoOk = ref(true);
+
+    const tx = ref(0), ty = ref(0), k = ref(1);
+    const animating = ref(false);
+    const dragging = ref(false);
+    const viewport = ref(null);
+    const vpSize = ref({ w: 800, h: 600 });
+
+    watch(ops, v => store.set(KEYS.ops, JSON.stringify(v)), { deep: true });
+    watch(collapsed, v => store.set(KEYS.collapsed, JSON.stringify([...v])));
+
+    const meta = computed(() => (fileData.value && fileData.value.meta) || { title: 'شجرة العائلة', subtitle: '' });
+    const rootId = computed(() => (fileData.value && fileData.value.meta && fileData.value.meta.rootId) || 'n1');
+    const fileMembers = computed(() => (fileData.value ? fileData.value.members : []));
+    const effOffsets = computed(() => offsets.value || (fileData.value && fileData.value.layout) || {});
+    const hasOffsets = computed(() => Object.keys(effOffsets.value).length > 0);
+
+    // ---------- members = الملف + التغييرات المحلية ----------
+    const members = computed(() => {
+      const list = fileMembers.value.map(m => ({ ...m }));
+      const map = new Map(list.map(m => [m.id, m]));
+      let result = list;
+      for (const op of ops.value) {
+        if (op.type === 'add') {
+          if (!map.has(op.member.id) && map.has(op.member.parent)) {
+            const m = normalizeMember(op.member);
+            result.push(m); map.set(m.id, m);
+          }
+        } else if (op.type === 'edit') {
+          const m = map.get(op.id);
+          if (m && !m.verified) {
+            EDITABLE.forEach(f => { if (op.fields[f]) m[f] = op.fields[f]; else if (f !== 'name' && f !== 'gender') delete m[f]; });
+          }
+        } else if (op.type === 'delete') {
+          const m = map.get(op.id);
+          if (m && !m.verified) {
+            const gone = new Set([op.id]);
+            let grew = true;
+            while (grew) { grew = false; result.forEach(x => { if (x.parent && gone.has(x.parent) && !gone.has(x.id)) { gone.add(x.id); grew = true; } }); }
+            result = result.filter(x => !gone.has(x.id));
+            gone.forEach(id => map.delete(id));
+          }
+        }
+      }
+      return result;
+    });
+    // ما الذي يختلف عن family.json؟
+    const pending = computed(() => {
+      const fileMap = new Map(fileMembers.value.map(m => [m.id, m]));
+      const ids = new Set();
+      let removed = 0;
+      members.value.forEach(m => { const f = fileMap.get(m.id); if (!f || !sameMember(f, m)) ids.add(m.id); });
+      const now = new Set(members.value.map(m => m.id));
+      fileMap.forEach((_, id) => { if (!now.has(id)) removed++; });
+      return { ids, count: ids.size + removed };
+    });
+    // إذا أصبح الملف مطابقاً (بعد رفعه للمستودع) نمسح السجل المحلي
+    watch(() => [loaded.value, pending.value.count], ([isLoaded, count]) => {
+      if (isLoaded && count === 0 && ops.value.length) ops.value = [];
+    });
+
+    const byId = computed(() => new Map(members.value.map(n => [n.id, n])));
+    const kidsMap = computed(() => {
+      const m = new Map();
+      members.value.forEach(n => {
+        if (!n.parent) return;
+        if (!m.has(n.parent)) m.set(n.parent, []);
+        m.get(n.parent).push(n.id);
+      });
+      return m;
+    });
+    const genMap = computed(() => {
+      const g = new Map();
+      if (!byId.value.has(rootId.value)) return g;
+      g.set(rootId.value, 1);
+      const stack = [rootId.value];
+      while (stack.length) {
+        const id = stack.pop();
+        (kidsMap.value.get(id) || []).forEach(c => { g.set(c, g.get(id) + 1); stack.push(c); });
+      }
+      return g;
+    });
+    const genOf = id => genMap.value.get(id) || 0;
+
+    function chainFrom(id, max = Infinity) {
+      let cur = byId.value.get(id), s = '', count = 0;
+      while (cur) {
+        if (cur.gender === 'f' && cur.spouse) {
+          const gp = cur.parent && byId.value.get(cur.parent);
+          return s + cur.spouse.name + ' و' + cur.name + (gp ? ' بنت ' + nasabNameOf(gp) : '');
+        }
+        s += nasabNameOf(cur);
+        count++;
+        if (!cur.parent) return s;
+        if (count >= max) return s + ' …';
+        s += cur.gender === 'f' ? ' بنت ' : ' بن ';
+        cur = byId.value.get(cur.parent);
+      }
+      return s;
+    }
+    const conn = g => g === 'f' ? ' بنت ' : ' بن ';
+    const nasabOf = (n, max) => n.parent ? titleOf(n) + conn(n.gender) + chainFrom(n.parent, max) : (n.nasabName || titleOf(n));
+    function descendants(id) {
+      const out = [], stack = [...(kidsMap.value.get(id) || [])];
+      while (stack.length) { const c = stack.pop(); out.push(c); stack.push(...(kidsMap.value.get(c) || [])); }
+      return out;
+    }
+
+    const stats = computed(() => {
+      let max = 0; genMap.value.forEach(v => { if (v > max) max = v; });
+      const spouses = members.value.filter(m => m.spouse).length;
+      return { count: members.value.length + spouses, gens: max };
+    });
+    const latestId = computed(() => {
+      let best = rootId.value, bg = 0, bt = '';
+      members.value.forEach(n => {
+        const g = genOf(n.id), t = n.addedAt || '';
+        if (g > bg || (g === bg && t > bt)) { best = n.id; bg = g; bt = t; }
+      });
+      return best;
+    });
+
+    // ---------- layout: ترتيب تلقائي + إزاحات التحريك ----------
+    const layout = computed(() => {
+      const empty = { pos: new Map(), vis: () => [], x0: 0, y0: 0, x1: 1, y1: 1 };
+      const map = byId.value, root = rootId.value;
+      if (!map.has(root)) return empty;
+      const col = collapsed.value;
+      const vis = id => col.has(id) ? [] : (kidsMap.value.get(id) || []);
+      const widths = new Map();
+      const measure = id => {
+        const ks = vis(id);
+        let cw = 0;
+        ks.forEach((c, i) => { cw += measure(c) + (i ? GAP_X : 0); });
+        const W = Math.max(sizeOf(map.get(id))[0], cw);
+        widths.set(id, W);
+        return W;
+      };
+      measure(root);
+      const pos = new Map();
+      const place = (id, left, depth) => {
+        const [w, h] = sizeOf(map.get(id));
+        const W = widths.get(id), ks = vis(id), y = PAD + depth * ROW_H;
+        let x;
+        if (ks.length) {
+          const cw = ks.reduce((s, c, i) => s + widths.get(c) + (i ? GAP_X : 0), 0);
+          let right = left + W / 2 + cw / 2;      // الابن الأول على اليمين
+          const centers = ks.map(c => { const cwid = widths.get(c); const cx = place(c, right - cwid, depth + 1); right -= cwid + GAP_X; return cx; });
+          x = (centers[0] + centers[centers.length - 1]) / 2;
+        } else {
+          x = left + W / 2;
+        }
+        pos.set(id, { x, y, w, h });
+        return x;
+      };
+      place(root, PAD, 0);
+      // تحريك البطاقة يحرّك فرعها كاملاً
+      const off = effOffsets.value;
+      const shift = (id, ax, ay) => {
+        const o = off[id], dx = ax + (o ? o[0] : 0), dy = ay + (o ? o[1] : 0);
+        const p = pos.get(id); p.x += dx; p.y += dy;
+        vis(id).forEach(c => shift(c, dx, dy));
+      };
+      shift(root, 0, 0);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      pos.forEach(p => { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + p.h); });
+      return { pos, vis, x0: x0 - PAD, y0: y0 - PAD, x1: x1 + PAD, y1: y1 + PAD };
+    });
+
+    const lineageSet = computed(() => {
+      const s = new Set();
+      let cur = selectedId.value && byId.value.get(selectedId.value);
+      while (cur) { s.add(cur.id); cur = cur.parent ? byId.value.get(cur.parent) : null; }
+      return s;
+    });
+
+    const placed = computed(() => {
+      const out = [];
+      layout.value.pos.forEach((p, id) => {
+        const n = byId.value.get(id);
+        const kids = (kidsMap.value.get(id) || []).length;
+        const isCol = collapsed.value.has(id);
+        out.push({
+          id, n, ...p, gen: genOf(id), title: titleOf(n),
+          meta: n.sub || (n.death ? 'ت ' + n.death : '') || (n.birth ? 'وُلد ' + n.birth : ''),
+          kids, collapsed: isCol, hidden: isCol ? descendants(id).length : 0,
+        });
+      });
+      return out;
+    });
+
+    const edges = computed(() => {
+      const out = [], L = layout.value;
+      L.pos.forEach((p, id) => {
+        L.vis(id).forEach(cid => {
+          const c = L.pos.get(cid);
+          const x1 = p.x, y1 = p.y + p.h, x2 = c.x, y2 = c.y;
+          let d;
+          if (y2 - y1 < 24) {
+            // البطاقة نُقلت إلى مستوى أباها أو أعلى: منحنى ناعم
+            const dy = Math.max(60, Math.abs(y2 - y1) / 2 + 40);
+            d = `M${x1},${y1}C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}`;
+          } else {
+            const mid = y1 + Math.min(36, (y2 - y1) / 2);
+            if (Math.abs(x2 - x1) < 1) d = `M${x1},${y1}V${y2}`;
+            else {
+              const r = Math.min(12, Math.abs(x2 - x1) / 2, (y2 - y1) / 4), sx = x2 > x1 ? 1 : -1;
+              d = `M${x1},${y1}V${mid - r}Q${x1},${mid} ${x1 + sx * r},${mid}H${x2 - sx * r}Q${x2},${mid} ${x2},${mid + r}V${y2}`;
+            }
+          }
+          out.push({ id: id + '>' + cid, d, lineage: lineageSet.value.has(cid) });
+        });
+      });
+      return out.sort((a, b) => a.lineage - b.lineage);
+    });
+
+    const stageStyle = computed(() => ({
+      width: layout.value.x1 + 'px', height: layout.value.y1 + 'px',
+      transform: `translate(${tx.value}px, ${ty.value}px) scale(${k.value})`,
+    }));
+
+    const mini = computed(() => {
+      const L = layout.value, W = L.x1 - L.x0, H = L.y1 - L.y0;
+      const s = Math.min(MINI_W / W, MINI_H / H);
+      return {
+        s, w: Math.max(24, W * s), h: H * s,
+        vx: (-tx.value / k.value - L.x0) * s, vy: (-ty.value / k.value - L.y0) * s,
+        vw: (vpSize.value.w / k.value) * s, vh: (vpSize.value.h / k.value) * s,
+      };
+    });
+
+    // ---------- selection ----------
+    const sel = computed(() => {
+      const n = selectedId.value && byId.value.get(selectedId.value);
+      if (!n) return null;
+      const ancestors = [];
+      let cur = n.parent ? byId.value.get(n.parent) : null;
+      while (cur) { ancestors.push({ id: cur.id, title: titleOf(cur), gen: genOf(cur.id) }); cur = cur.parent ? byId.value.get(cur.parent) : null; }
+      const kidIds = kidsMap.value.get(n.id) || [];
+      return {
+        ...n, title: titleOf(n), gen: genOf(n.id), nasab: nasabOf(n), childCount: kidIds.length,
+        children: kidIds.map(id => ({ id, title: titleOf(byId.value.get(id)) })),
+        ancestors,
+      };
+    });
+
+    // ---------- search ----------
+    const searchIndex = computed(() => members.value.map(n => ({
+      id: n.id, t: norm(titleOf(n) + (n.spouse ? n.spouse.name : '')), full: norm(nasabOf(n, 6)),
+    })));
+    const results = computed(() => {
+      const q = norm(query.value);
+      if (!q) return [];
+      const a = [], b = [];
+      searchIndex.value.forEach(r => { if (r.t.includes(q)) a.push(r.id); else if (r.full.includes(q)) b.push(r.id); });
+      return [...a, ...b].slice(0, 40).map(id => {
+        const n = byId.value.get(id);
+        return { id, title: titleOf(n), gen: genOf(id), short: n.parent ? conn(n.gender).trim() + ' ' + chainFrom(n.parent, 3) : '' };
+      });
+    });
+
+    // ---------- view ----------
+    const isMobile = () => window.innerWidth < 900;
+    function clampView() {
+      const L = layout.value, { w: vw, h: vh } = vpSize.value, m = 90;
+      tx.value = clamp(tx.value, m - L.x1 * k.value, vw - m - L.x0 * k.value);
+      ty.value = clamp(ty.value, m - L.y1 * k.value, vh - m - L.y0 * k.value);
+    }
+    let animTimer = null;
+    function animate() {
+      animating.value = true;
+      clearTimeout(animTimer);
+      animTimer = setTimeout(() => { animating.value = false; }, 480);
+    }
+    function zoomAt(f, cx, cy) {
+      const k0 = k.value, k1 = clamp(k0 * f, MIN_K, MAX_K);
+      tx.value = cx - (cx - tx.value) * (k1 / k0);
+      ty.value = cy - (cy - ty.value) * (k1 / k0);
+      k.value = k1;
+      clampView();
+    }
+    function zoomBy(f) { animate(); zoomAt(f, vpSize.value.w / 2, vpSize.value.h / 2); }
+    function centerOn(id, zoom, smooth = true) {
+      const p = layout.value.pos.get(id);
+      if (!p) return;
+      if (smooth) animate();
+      if (zoom) k.value = zoom;
+      const { w: vw, h: vh } = vpSize.value;
+      const anchorY = isMobile() && panelOpen.value ? vh * 0.2 : vh * 0.4;
+      tx.value = vw / 2 - p.x * k.value;
+      ty.value = anchorY - (p.y + p.h / 2) * k.value;
+      clampView();
+    }
+    function fitAll() {
+      const L = layout.value, { w: vw, h: vh } = vpSize.value, W = L.x1 - L.x0, H = L.y1 - L.y0;
+      animate();
+      k.value = clamp(Math.min(vw / W, vh / H, 1), MIN_K, MAX_K);
+      tx.value = (vw - W * k.value) / 2 - L.x0 * k.value;
+      ty.value = (vh - H * k.value) / 2 - L.y0 * k.value;
+    }
+    function initView() {
+      const root = layout.value.pos.get(rootId.value);
+      if (!root) return;
+      k.value = window.innerWidth < 640 ? 0.8 : 1;
+      tx.value = vpSize.value.w / 2 - root.x * k.value;
+      ty.value = 24 - (root.y - 20) * k.value;
+    }
+
+    // ---------- collapse ----------
+    function expandTo(id) {
+      const s = new Set(collapsed.value);
+      let changed = false, cur = byId.value.get(id);
+      while (cur && cur.parent) { if (s.delete(cur.parent)) changed = true; cur = byId.value.get(cur.parent); }
+      if (changed) collapsed.value = s;
+    }
+    function expandAll() { collapsed.value = new Set(); }
+    function collapseAll() {
+      // نطوي كل فرع له أبناء، مع إبقاء طريق الشخص المحدد مفتوحاً
+      const s = new Set();
+      kidsMap.value.forEach((kids, id) => { if (!lineageSet.value.has(id) || id === selectedId.value) s.add(id); });
+      s.delete(rootId.value);
+      collapsed.value = s;
+      nextTick(() => centerOn(selectedId.value || rootId.value));
+    }
+    function toggleCollapse(id) {
+      const s = new Set(collapsed.value);
+      if (s.has(id)) s.delete(id); else s.add(id);
+      collapsed.value = s;
+      if (selectedId.value && !byId.value.has(selectedId.value)) selectedId.value = id;
+      else if (selectedId.value && !layout.value.pos.has(selectedId.value)) selectedId.value = id;
+    }
+
+    function select(id) {
+      selectedId.value = id;
+      panelOpen.value = true;
+      if (isMobile()) nextTick(() => centerOn(id));
+    }
+    function goTo(id) {
+      if (!id || !byId.value.has(id)) return;
+      expandTo(id);
+      selectedId.value = id;
+      panelOpen.value = true;
+      query.value = '';
+      searchFocus.value = false;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      nextTick(() => centerOn(id, Math.max(k.value, 0.8)));
+    }
+    function closePanel() { panelOpen.value = false; selectedId.value = null; }
+    function showOverview() {
+      if (panelOpen.value && !selectedId.value) { panelOpen.value = false; return; }
+      selectedId.value = null; panelOpen.value = true;
+    }
+
+    // ---------- moving cards ----------
+    function setOffset(id, dx, dy) {
+      const o = { ...effOffsets.value };
+      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) delete o[id]; else o[id] = [Math.round(dx), Math.round(dy)];
+      offsets.value = o;
+    }
+    function saveOffsets() { store.set(KEYS.offsets, JSON.stringify(offsets.value)); }
+    function resetLayout() {
+      offsets.value = {};
+      saveOffsets();
+      notify('تمت إعادة الترتيب التلقائي');
+    }
+    function toggleLock() {
+      locked.value = !locked.value;
+      store.set(KEYS.locked, locked.value ? '1' : '0');
+      notify(locked.value ? 'تم قفل تحريك البطاقات' : 'يمكنك الآن سحب البطاقات لتحريكها');
+    }
+
+    // ---------- pointer: pan / pinch / move card ----------
+    const pointers = new Map();
+    let start = null, pinch = null, moved = false, suppressClick = false, cardDrag = null;
+    const local = e => { const r = viewport.value.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    function onPointerDown(e) {
+      if (!loaded.value) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('.controls, .minimap, .loading')) return;
+      pointers.set(e.pointerId, local(e));
+      animating.value = false;
+      suppressClick = false;
+      if (pointers.size === 1) {
+        moved = false;
+        const p = pointers.get(e.pointerId);
+        start = { x: p.x, y: p.y, tx: tx.value, ty: ty.value };
+        const card = !locked.value && e.target.closest('.node');
+        if (card) {
+          const id = card.dataset.id, o = effOffsets.value[id] || [0, 0];
+          cardDrag = { id, dx: o[0], dy: o[1] };
+        } else cardDrag = null;
+      } else if (pointers.size === 2) {
+        cancelCardDrag();
+        const [a, b] = [...pointers.values()];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: k.value, wx: (mx - tx.value) / k.value, wy: (my - ty.value) / k.value };
+        moved = true;
+      }
+    }
+    function cancelCardDrag() {
+      if (cardDrag && movingId.value) { setOffset(cardDrag.id, cardDrag.dx, cardDrag.dy); }
+      cardDrag = null; movingId.value = null;
+    }
+    function onPointerMove(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, local(e));
+      if (pointers.size === 1 && start) {
+        const p = pointers.get(e.pointerId);
+        const dx = p.x - start.x, dy = p.y - start.y;
+        if (!moved && Math.hypot(dx, dy) > 5) {
+          moved = true;
+          if (cardDrag) movingId.value = cardDrag.id; else dragging.value = true;
+        }
+        if (!moved) return;
+        if (cardDrag) setOffset(cardDrag.id, cardDrag.dx + dx / k.value, cardDrag.dy + dy / k.value);
+        else { tx.value = start.tx + dx; ty.value = start.ty + dy; clampView(); }
+      } else if (pointers.size === 2 && pinch) {
+        const [a, b] = [...pointers.values()];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const k1 = clamp(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, MIN_K, MAX_K);
+        k.value = k1; tx.value = mx - pinch.wx * k1; ty.value = my - pinch.wy * k1;
+        clampView();
+      }
+    }
+    function onPointerUp(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (pointers.size === 1) {
+        const p = [...pointers.values()][0];
+        start = { x: p.x, y: p.y, tx: tx.value, ty: ty.value };
+        cardDrag = null;
+      } else if (pointers.size === 0) {
+        if (movingId.value) saveOffsets();
+        start = null; cardDrag = null; movingId.value = null;
+        dragging.value = false;
+        suppressClick = moved;
+      }
+    }
+    function onNodeClick(id) {
+      if (suppressClick) { suppressClick = false; return; }
+      select(id);
+    }
+    function onWheel(e) {
+      if (!loaded.value) return;
+      e.preventDefault();
+      animating.value = false;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vpSize.value.h : 1;
+      const dx = e.deltaX * unit, dy = e.deltaY * unit;
+      if (e.ctrlKey || e.metaKey) {
+        const p = local(e);
+        zoomAt(Math.exp(-clamp(dy, -60, 60) * 0.006), p.x, p.y);
+      } else if (e.shiftKey && !dx) { tx.value -= dy; clampView(); }
+      else { tx.value -= dx; ty.value -= dy; clampView(); }
+    }
+    function miniJump(e, el) {
+      const r = el.querySelector('svg').getBoundingClientRect(), L = layout.value;
+      const wx = (e.clientX - r.left) / mini.value.s + L.x0, wy = (e.clientY - r.top) / mini.value.s + L.y0;
+      tx.value = vpSize.value.w / 2 - wx * k.value;
+      ty.value = vpSize.value.h / 2 - wy * k.value;
+      clampView();
+    }
+    function onMiniDown(e) {
+      const el = e.currentTarget;
+      animating.value = false;
+      miniJump(e, el);
+      const move = ev => miniJump(ev, el);
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    }
+
+    // ---------- add / edit / delete ----------
+    const emptyForm = () => ({ name: '', laqab: '', gender: 'm', birth: '', death: '', note: '' });
+    const focusName = () => nextTick(() => { const el = document.getElementById('f-name'); if (el) el.focus(); });
+    function openAdd(parentId) { modal.value = { mode: 'add', parent: parentId, form: emptyForm() }; focusName(); }
+    function openEdit(id) {
+      const n = byId.value.get(id);
+      if (!n || n.verified) return;
+      modal.value = { mode: 'edit', id, form: { name: n.name, laqab: n.laqab || '', gender: n.gender, birth: n.birth || '', death: n.death || '', note: n.note || '' } };
+      focusName();
+    }
+    const parentShort = computed(() => (modal.value && modal.value.mode === 'add') ? chainFrom(modal.value.parent, 4) : '');
+    const previewNasab = computed(() => {
+      const m = modal.value;
+      if (!m) return '';
+      const f = m.form, t = f.name.trim() + (f.laqab.trim() ? ' ' + f.laqab.trim() : '');
+      const pid = m.mode === 'add' ? m.parent : (byId.value.get(m.id) || {}).parent;
+      return pid ? t + conn(f.gender) + chainFrom(pid, 5) : t;
+    });
+    function saveModal() {
+      const m = modal.value, f = m.form;
+      if (!f.name.trim()) return;
+      if (m.mode === 'add') {
+        const member = cleanMember({ ...f, id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), parent: m.parent, addedAt: new Date().toISOString().slice(0, 10) });
+        expandTo(m.parent);
+        if (collapsed.value.has(m.parent)) toggleCollapse(m.parent);
+        ops.value = [...ops.value, { type: 'add', member }];
+        modal.value = null;
+        selectedId.value = member.id;
+        panelOpen.value = true;
+        flashId.value = member.id;
+        setTimeout(() => { if (flashId.value === member.id) flashId.value = null; }, 1700);
+        nextTick(() => centerOn(member.id));
+        notify(`تمت إضافة «${titleOf(member)}» — لا تنسَ حفظ family.json`);
+      } else {
+        const fields = cleanMember({ ...f, id: m.id, parent: 'x' });
+        delete fields.id; delete fields.parent;
+        ops.value = [...ops.value, { type: 'edit', id: m.id, fields }];
+        modal.value = null;
+        notify('تم حفظ التعديلات');
+      }
+    }
+    function removeNode(id) {
+      const n = byId.value.get(id);
+      if (!n || n.verified) return;
+      const sub = descendants(id);
+      const msg = sub.length ? `سيتم حذف «${titleOf(n)}» و${ar(sub.length)} من ذريته. هل أنت متأكد؟` : `هل تريد حذف «${titleOf(n)}» من الشجرة؟`;
+      if (!confirm(msg)) return;
+      ops.value = [...ops.value, { type: 'delete', id }];
+      selectedId.value = n.parent;
+      notify('تم الحذف');
+    }
+    function discardChanges() {
+      if (!confirm(`سيتم التراجع عن ${ar(pending.value.count)} تغيير لم يُحفظ في family.json. هل أنت متأكد؟`)) return;
+      ops.value = [];
+      if (selectedId.value && !fileMembers.value.some(m => m.id === selectedId.value)) selectedId.value = null;
+      notify('تم التراجع عن التغييرات');
+    }
+
+    // ---------- family.json ----------
+    function setData(d, source) {
+      const list = d && Array.isArray(d.members) ? d.members.map(normalizeMember).filter(Boolean) : null;
+      if (!list || !list.length) throw new Error('الملف لا يحتوي على قائمة members صحيحة');
+      const rid = (d.meta && d.meta.rootId) || 'n1';
+      if (!list.some(m => m.id === rid)) throw new Error('لم يُعثر على أصل الشجرة (rootId) في الملف');
+      fileData.value = { meta: d.meta || {}, updatedAt: d.updatedAt || '', layout: d.layout && typeof d.layout === 'object' ? d.layout : null, members: list };
+      const first = !loaded.value;
+      loaded.value = true;
+      loadError.value = '';
+      if (first) nextTick(initView);
+      if (source) notify(source);
+    }
+    async function load() {
+      try {
+        const r = await fetch(DATA_FILE, { cache: 'no-store' });
+        if (!r.ok) throw new Error('الخادم أعاد الرمز ' + r.status);
+        setData(await r.json());
+      } catch (e) {
+        loadError.value = e && e.message ? e.message : String(e);
+      }
+    }
+    function exportData() {
+      const out = {
+        meta: fileData.value.meta,
+        updatedAt: new Date().toISOString(),
+        layout: effOffsets.value,
+        members: members.value.map(m => { const c = { ...m }; if (!c.verified) delete c.verified; if (!c.parent) c.parent = null; return c; }),
+      };
+      const blob = new Blob([formatFile(out)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'family.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      notify('تم تنزيل family.json — ارفعه إلى المستودع مكان الملف القديم');
+    }
+    function importData(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { setData(JSON.parse(reader.result), 'تم فتح الملف'); }
+        catch (err) { const msg = 'تعذّر قراءة الملف: ' + (err.message || err); if (loaded.value) notify(msg); else loadError.value = msg; }
+      };
+      reader.readAsText(file);
+    }
+
+    // ---------- misc ----------
+    let toastTimer = null;
+    function notify(msg) {
+      toast.value = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.value = ''; }, 3000);
+    }
+    async function copy(text) {
+      try { await navigator.clipboard.writeText(text); notify('تم نسخ النسب'); }
+      catch (e) { notify('تعذّر النسخ'); }
+    }
+    function applyTheme(t) {
+      if (t) document.documentElement.setAttribute('data-theme', t);
+      else document.documentElement.removeAttribute('data-theme');
+    }
+    applyTheme(store.get(KEYS.theme));
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme')
+        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      store.set(KEYS.theme, next);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') {
+        if (modal.value) modal.value = null;
+        else if (menuOpen.value) menuOpen.value = false;
+        else if (panelOpen.value && selectedId.value) selectedId.value = null;
+      }
+    }
+    function onDocClick(e) { if (menuOpen.value && !e.target.closest('.menu-wrap')) menuOpen.value = false; }
+    function onBeforeUnload(e) { if (pending.value.count) { e.preventDefault(); e.returnValue = ''; } }
+
+    let ro = null;
+    onMounted(() => {
+      const vp = viewport.value;
+      const measure = () => { vpSize.value = { w: vp.clientWidth, h: vp.clientHeight }; };
+      measure();
+      ro = new ResizeObserver(measure);
+      ro.observe(vp);
+      vp.addEventListener('wheel', onWheel, { passive: false });
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('keydown', onKey);
+      window.addEventListener('beforeunload', onBeforeUnload);
+      document.addEventListener('click', onDocClick);
+      load();
+    });
+    onBeforeUnmount(() => {
+      if (ro) ro.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener('click', onDocClick);
+    });
+
+    return {
+      LOGO_FILE, ar, meta, rootId, loaded, loadError, logoOk,
+      selectedId, panelOpen, query, searchFocus, menuOpen, modal, toast, flashId, movingId, collapsed, locked, hasOffsets,
+      k, animating, dragging, viewport,
+      stats, pending, latestId, layout, placed, edges, lineageSet, stageStyle, mini, sel, results, parentShort, previewNasab,
+      genOf, zoomBy, fitAll, goTo, closePanel, showOverview, toggleCollapse, expandAll, collapseAll, resetLayout, toggleLock,
+      onPointerDown, onNodeClick, onMiniDown,
+      openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
+    };
+  },
+}).mount('#app');
+</script>
+</body>
+</html>
