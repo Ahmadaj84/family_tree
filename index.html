@@ -234,6 +234,16 @@ input,textarea{font:inherit;color:inherit}
 .save-note b{display:block}
 .save-note code{direction:ltr;unicode-bidi:embed;background:var(--surface);padding:0 5px;border-radius:4px}
 .save-note .btn{margin-top:8px}
+.save-btn.syncing svg{animation:spin 1s linear infinite}
+.save-btn.error{background:var(--danger);border-color:var(--danger)}
+.save-btn.error .badge{color:var(--danger)}
+.sync-state{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:16px}
+.sync-state code{direction:ltr;unicode-bidi:embed}
+.sync-state .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.sync-state.on .dot{background:var(--green-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--green-2) 25%,transparent)}
+.login-err{color:var(--danger);font-size:13.5px;margin:10px 0 0}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:var(--ink-2);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--green)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:24px;color:var(--ink-2)}
 .spinner{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:auto}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -290,7 +300,14 @@ input,textarea{font:inherit;color:inherit}
     </div>
 
     <div class="actions">
-      <button v-if="pending.count" class="btn save-btn" title="تنزيل family.json بعد التعديلات" @click="exportData">
+      <button v-if="server.available && (pending.count || syncing)" class="btn save-btn" :class="{ syncing, error: !!syncError }"
+              :title="syncError ? 'تعذّر الحفظ: ' + syncError + ' — اضغط لإعادة المحاولة' : 'حفظ التغييرات على الخادم'" @click="flush(true)">
+        <svg v-if="syncing" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+        <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>
+        <span class="save-label">{{ syncing ? 'جارٍ الحفظ…' : syncError ? 'إعادة المحاولة' : 'حفظ على الخادم' }}</span>
+        <span v-if="pending.count" class="badge">{{ ar(pending.count) }}</span>
+      </button>
+      <button v-else-if="!server.available && pending.count" class="btn save-btn" title="تنزيل family.json بعد التعديلات" @click="exportData">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         <span class="save-label">حفظ family.json</span>
         <span class="badge">{{ ar(pending.count) }}</span>
@@ -313,6 +330,12 @@ input,textarea{font:inherit;color:inherit}
           <button @click="expandAll">فتح كل الفروع</button>
           <button @click="collapseAll">طي كل الفروع</button>
           <button @click="resetLayout" :disabled="!hasOffsets">إعادة الترتيب التلقائي</button>
+          <button v-if="server.available" @click="saveLayout">حفظ ترتيب البطاقات على الخادم</button>
+          <template v-if="server.available && server.passwordRequired">
+            <hr>
+            <button v-if="hasPassword" @click="logout">تسجيل الخروج من التعديل</button>
+            <button v-else @click="askPassword()">تسجيل الدخول للتعديل…</button>
+          </template>
         </div>
       </div>
       <input type="file" ref="importInput" accept=".json,application/json" hidden @change="importData">
@@ -332,7 +355,7 @@ input,textarea{font:inherit;color:inherit}
           <span v-if="sel.birth" class="chip">وُلد {{ sel.birth }}</span>
           <span v-if="sel.death" class="chip">ت {{ sel.death }}</span>
           <span v-if="sel.verified" class="chip chip-doc">موثّق في المشجرة</span>
-          <span v-else-if="pending.ids.has(sel.id)" class="chip chip-pending">غير محفوظ في family.json</span>
+          <span v-else-if="pending.ids.has(sel.id)" class="chip chip-pending">{{ server.available ? 'لم يُحفظ على الخادم بعد' : 'غير محفوظ في family.json' }}</span>
           <span v-else class="chip chip-added">مُضاف</span>
         </div>
         <p v-if="sel.note" class="p-note">{{ sel.note }}</p>
@@ -381,10 +404,22 @@ input,textarea{font:inherit;color:inherit}
           <div class="stat"><b>{{ ar(stats.gens) }}</b><span>جيلاً</span></div>
           <div class="stat"><b>{{ ar(pending.count) }}</b><span>تغيير غير محفوظ</span></div>
         </div>
+        <div class="sync-state" :class="{ on: server.available }">
+          <span class="dot"></span>
+          <span v-if="server.available">الحفظ تلقائي على الخادم في <code>family.json</code>{{ server.passwordRequired ? (hasPassword ? ' — أنت مسجّل للتعديل' : ' — التعديل بكلمة سر') : '' }}</span>
+          <span v-else>وضع العرض الثابت — الحفظ بتنزيل <code>family.json</code></span>
+        </div>
         <div v-if="pending.count" class="save-note">
-          <b>لديك {{ ar(pending.count) }} تغيير لم يُحفظ في الملف بعد.</b>
-          نزّل <code>family.json</code> وارفعه إلى المستودع مكان الملف القديم ليظهر لكل أفراد العائلة.
-          <button class="btn primary" @click="exportData">تنزيل family.json</button>
+          <template v-if="server.available">
+            <b>لديك {{ ar(pending.count) }} تغيير لم يُحفظ على الخادم بعد.</b>
+            <span v-if="syncError">السبب: {{ syncError }}</span>
+            <button class="btn primary" @click="flush(true)">حفظ على الخادم الآن</button>
+          </template>
+          <template v-else>
+            <b>لديك {{ ar(pending.count) }} تغيير لم يُحفظ في الملف بعد.</b>
+            نزّل <code>family.json</code> وارفعه إلى المستودع مكان الملف القديم ليظهر لكل أفراد العائلة.
+            <button class="btn primary" @click="exportData">تنزيل family.json</button>
+          </template>
         </div>
         <p class="ov-text">{{ meta.intro }}</p>
         <div class="p-actions">
@@ -398,7 +433,8 @@ input,textarea{font:inherit;color:inherit}
             <li>اسحب أي بطاقة لتحريكها مع فرعها، واسحب الخلفية للتنقل.</li>
             <li>زر <b>−</b> أسفل البطاقة يطوي الفرع، و<b>+</b> يُظهره.</li>
             <li>اضغط «إضافة ابن» لإضافة فرد جديد تحت أبيه.</li>
-            <li>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
+            <li v-if="server.available">تُحفظ الإضافات مباشرة على الخادم ويراها الجميع.</li>
+            <li v-else>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
           </ol>
         </section>
         <section class="p-sec">
@@ -523,6 +559,22 @@ input,textarea{font:inherit;color:inherit}
     </form>
   </div>
 
+  <div v-if="login" class="overlay" @click.self="login = null">
+    <form class="dialog" @submit.prevent="submitLogin">
+      <h2>كلمة سر التعديل</h2>
+      <p class="d-sub">أدخل كلمة السر لحفظ التغييرات على الخادم. يستطيع أي شخص تصفّح الشجرة، أما التعديل فلمن يملك كلمة السر.</p>
+      <label class="field">كلمة السر
+        <input id="f-pass" type="password" v-model="login.password" required autocomplete="current-password">
+      </label>
+      <label class="check"><input type="checkbox" v-model="login.remember"> تذكّرني على هذا الجهاز</label>
+      <p v-if="login.error" class="login-err">{{ login.error }}</p>
+      <div class="d-actions">
+        <button type="submit" class="btn primary" :disabled="login.busy">{{ login.busy ? 'جارٍ التحقق…' : 'دخول' }}</button>
+        <button type="button" class="btn" @click="login = null">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
   <transition name="fade"><div v-if="toast" class="toast" role="status">{{ toast }}</div></transition>
 </script>
 
@@ -531,6 +583,7 @@ input,textarea{font:inherit;color:inherit}
    شجرة العائلة — البيانات في family.json والشعار في logo.png
    ===================================================================== */
 const DATA_FILE = 'family.json';
+const API = 'api/';   // يعمل عند تشغيل server.js؛ على استضافة ثابتة (GitHub Pages) يُستخدم التنزيل اليدوي
 const LOGO_FILE = 'logo.png';
 
 const KEYS = {
@@ -538,6 +591,7 @@ const KEYS = {
   offsets: 'familyTree.offsets.v2',    // مواضع البطاقات بعد تحريكها
   collapsed: 'familyTree.collapsed.v2',
   locked: 'familyTree.locked.v2',
+  password: 'familyTree.editPassword',
   theme: 'familyTree.theme',
 };
 const store = {
@@ -606,6 +660,12 @@ createApp({
     const fileData = ref(null);
     const loaded = ref(false);
     const loadError = ref('');
+    const server = ref({ available: false, passwordRequired: false });
+    const syncing = ref(false);
+    const syncError = ref('');
+    const login = ref(null);
+    const password = ref(readPassword());
+    const hasPassword = computed(() => !!password.value);
     const ops = ref(store.json(KEYS.ops, []));
     const offsets = ref(store.json(KEYS.offsets, null));       // null = استخدم ترتيب الملف
     const collapsed = ref(new Set(store.json(KEYS.collapsed, [])));
@@ -1118,19 +1178,20 @@ createApp({
         expandTo(m.parent);
         if (collapsed.value.has(m.parent)) toggleCollapse(m.parent);
         ops.value = [...ops.value, { type: 'add', member }];
+        flush();
         modal.value = null;
         selectedId.value = member.id;
         panelOpen.value = true;
         flashId.value = member.id;
         setTimeout(() => { if (flashId.value === member.id) flashId.value = null; }, 1700);
         nextTick(() => centerOn(member.id));
-        notify(`تمت إضافة «${titleOf(member)}» — لا تنسَ حفظ family.json`);
+        if (!server.value.available) notify(`تمت إضافة «${titleOf(member)}» — لا تنسَ حفظ family.json`);
       } else {
         const fields = cleanMember({ ...f, id: m.id, parent: 'x' });
         delete fields.id; delete fields.parent;
         ops.value = [...ops.value, { type: 'edit', id: m.id, fields }];
         modal.value = null;
-        notify('تم حفظ التعديلات');
+        if (server.value.available) flush(); else notify('تم حفظ التعديلات');
       }
     }
     function removeNode(id) {
@@ -1141,11 +1202,12 @@ createApp({
       if (!confirm(msg)) return;
       ops.value = [...ops.value, { type: 'delete', id }];
       selectedId.value = n.parent;
-      notify('تم الحذف');
+      if (server.value.available) flush(); else notify('تم الحذف');
     }
     function discardChanges() {
       if (!confirm(`سيتم التراجع عن ${ar(pending.value.count)} تغيير لم يُحفظ في family.json. هل أنت متأكد؟`)) return;
       ops.value = [];
+      syncError.value = '';
       if (selectedId.value && !fileMembers.value.some(m => m.id === selectedId.value)) selectedId.value = null;
       notify('تم التراجع عن التغييرات');
     }
@@ -1170,8 +1232,104 @@ createApp({
         setData(await r.json());
       } catch (e) {
         loadError.value = e && e.message ? e.message : String(e);
+        return;
+      }
+      await detectServer();
+    }
+
+    // ---------- الحفظ على الخادم (server.js) ----------
+    function readPassword() {
+      try { return sessionStorage.getItem(KEYS.password) || localStorage.getItem(KEYS.password) || ''; } catch (e) { return ''; }
+    }
+    function storePassword(pw, remember) {
+      try { sessionStorage.setItem(KEYS.password, pw); } catch (e) { /* ignore */ }
+      try { if (remember) localStorage.setItem(KEYS.password, pw); else localStorage.removeItem(KEYS.password); } catch (e) { /* ignore */ }
+      password.value = pw;
+    }
+    function forgetPassword() {
+      try { sessionStorage.removeItem(KEYS.password); localStorage.removeItem(KEYS.password); } catch (e) { /* ignore */ }
+      password.value = '';
+    }
+    function logout() { forgetPassword(); notify('تم تسجيل الخروج'); }
+    async function detectServer() {
+      try {
+        const r = await fetch(API + 'status', { cache: 'no-store' });
+        const j = r.ok && (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
+        if (j && j.ok) {
+          server.value = { available: true, passwordRequired: !!j.passwordRequired };
+          if (ops.value.length) flush();
+        }
+      } catch (e) { /* موقع ثابت بدون خادم */ }
+    }
+    function askPassword(error) {
+      login.value = { password: '', remember: true, error: error || '', busy: false };
+      nextTick(() => { const el = document.getElementById('f-pass'); if (el) el.focus(); });
+    }
+    async function submitLogin() {
+      const l = login.value;
+      l.busy = true; l.error = '';
+      try {
+        const r = await fetch(API + 'login', { method: 'POST', headers: { 'X-Edit-Password': l.password } });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { l.error = j.error || 'كلمة السر غير صحيحة'; return; }
+        storePassword(l.password, l.remember);
+        login.value = null;
+        notify('تم تسجيل الدخول');
+        if (ops.value.length) flush(true);
+      } catch (e) {
+        l.error = 'تعذّر الاتصال بالخادم';
+      } finally {
+        if (login.value) login.value.busy = false;
       }
     }
+    let flushing = false;
+    async function flush() {
+      if (!server.value.available || flushing || !ops.value.length) return;
+      if (server.value.passwordRequired && !password.value) { askPassword(); return; }
+      flushing = true; syncing.value = true;
+      const batch = ops.value.slice();
+      let again = false;
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (password.value) headers['X-Edit-Password'] = password.value;
+        const r = await fetch(API + 'ops', { method: 'POST', headers, body: JSON.stringify({ ops: batch }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401) {
+          forgetPassword();
+          syncError.value = 'يلزم تسجيل الدخول';
+          askPassword(j.error || 'كلمة السر غير صحيحة');
+          return;
+        }
+        if (!r.ok || !j.ok) throw new Error(j.error || ('رمز الخطأ ' + r.status));
+        ops.value = ops.value.slice(batch.length);
+        if (batch.some(o => o.type === 'layout')) { offsets.value = null; store.set(KEYS.offsets, 'null'); }
+        setData(j.data);
+        syncError.value = '';
+        notify('تم الحفظ على الخادم ✓');
+        again = ops.value.length > 0;
+      } catch (e) {
+        syncError.value = e && e.message === 'Failed to fetch' ? 'تعذّر الاتصال بالخادم' : (e.message || String(e));
+        notify('لم يُحفظ: ' + syncError.value);
+      } finally {
+        flushing = false; syncing.value = false;
+        if (again) flush();
+      }
+    }
+    function saveLayout() {
+      ops.value = [...ops.value.filter(o => o.type !== 'layout'), { type: 'layout', layout: { ...effOffsets.value } }];
+      flush();
+    }
+    // عند العودة إلى الصفحة نجلب آخر نسخة (ربما أضاف أحد أفراد العائلة شخصاً)
+    async function refresh() {
+      if (!server.value.available || ops.value.length || modal.value || flushing) return;
+      try {
+        const r = await fetch(DATA_FILE, { cache: 'no-store' });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (fileData.value && d.updatedAt !== fileData.value.updatedAt) setData(d);
+      } catch (e) { /* ignore */ }
+    }
+    function onVisibility() { if (document.visibilityState === 'visible') refresh(); }
     function exportData() {
       const out = {
         meta: fileData.value.meta,
@@ -1224,7 +1382,8 @@ createApp({
     }
     function onKey(e) {
       if (e.key === 'Escape') {
-        if (modal.value) modal.value = null;
+        if (login.value) login.value = null;
+        else if (modal.value) modal.value = null;
         else if (menuOpen.value) menuOpen.value = false;
         else if (panelOpen.value && selectedId.value) selectedId.value = null;
       }
@@ -1245,6 +1404,7 @@ createApp({
       window.addEventListener('pointercancel', onPointerUp);
       window.addEventListener('keydown', onKey);
       window.addEventListener('beforeunload', onBeforeUnload);
+      document.addEventListener('visibilitychange', onVisibility);
       document.addEventListener('click', onDocClick);
       load();
     });
@@ -1255,6 +1415,7 @@ createApp({
       window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('beforeunload', onBeforeUnload);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('click', onDocClick);
     });
 
@@ -1266,6 +1427,7 @@ createApp({
       genOf, zoomBy, fitAll, goTo, closePanel, showOverview, toggleCollapse, expandAll, collapseAll, resetLayout, toggleLock,
       onPointerDown, onNodeClick, onMiniDown,
       openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
+      server, syncing, syncError, login, hasPassword, flush, askPassword, submitLogin, logout, saveLayout,
     };
   },
 }).mount('#app');

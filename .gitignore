@@ -1,0 +1,4 @@
+backups/
+family.json.tmp-*
+node_modules/
+.env
