@@ -213,6 +213,21 @@ input,textarea{font:inherit;color:inherit}
 .seg label{padding:7px 18px;cursor:pointer;font-size:14px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label.on{background:var(--green);color:#fff}
+.seg button{border:0;background:none;padding:6px 12px;font-size:13.5px;line-height:1.4}
+.seg button.on{background:var(--green);color:#fff}
+.seg.mini{margin-top:0;flex:none}
+.d-hint{margin:0 0 12px;font-size:13px;line-height:1.8;color:var(--muted)}
+.d-hint kbd{font-family:var(--font-ui);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface-2)}
+.kid-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kid-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto 30px;gap:8px;align-items:center}
+.kr-num{font-size:12px;font-weight:600;color:var(--gold);text-align:center}
+.kr-name{width:100%;min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:5px 12px;font-family:var(--font-name);font-size:19px;outline:none}
+.kr-name:focus{border-color:var(--gold);background:var(--surface)}
+.kr-del{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:none;color:var(--muted);font-size:20px;line-height:1}
+.kr-del:hover:not(:disabled){border-color:var(--line);color:var(--danger)}
+.kr-del:disabled{opacity:.3;cursor:default}
+.kr-warn{grid-column:2/-1;font-size:12px;color:var(--danger);margin-top:-4px}
+.add-row{margin-top:12px}
 .preview{margin-top:14px;background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-family:var(--font-name);font-size:16px;line-height:1.8}
 .preview span{font-family:var(--font-ui);font-size:12px;color:var(--muted);display:block}
 .d-actions{display:flex;gap:8px;margin-top:18px}
@@ -363,7 +378,7 @@ input,textarea{font:inherit;color:inherit}
         <div class="p-actions">
           <button class="btn primary" @click="openAdd(sel.id)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            إضافة ابن
+            إضافة أبناء
           </button>
           <button v-if="!sel.verified" class="btn" @click="openEdit(sel.id)">تعديل</button>
           <button v-if="!sel.verified" class="btn danger" @click="removeNode(sel.id)">حذف</button>
@@ -432,7 +447,7 @@ input,textarea{font:inherit;color:inherit}
             <li>اضغط على أي اسم لعرض نسبه الكامل وأبنائه.</li>
             <li>اسحب أي بطاقة لتحريكها مع فرعها، واسحب الخلفية للتنقل.</li>
             <li>زر <b>−</b> أسفل البطاقة يطوي الفرع، و<b>+</b> يُظهره.</li>
-            <li>اضغط «إضافة ابن» لإضافة فرد جديد تحت أبيه.</li>
+            <li>اضغط «إضافة أبناء» لإضافة ابن أو أكثر تحت الأب نفسه، ثم أكمل بياناتهم لاحقاً من «تعديل».</li>
             <li v-if="server.available">تُحفظ الإضافات مباشرة على الخادم ويراها الجميع.</li>
             <li v-else>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
           </ol>
@@ -450,7 +465,7 @@ input,textarea{font:inherit;color:inherit}
         </svg>
 
         <div v-for="p in placed" :key="p.id" class="node" :data-id="p.id"
-             :class="{ prophet: p.n.special === 'prophet', couple: !!p.n.spouse, custom: !p.n.verified, pending: pending.ids.has(p.id), selected: p.id === selectedId, lineage: lineageSet.has(p.id) && p.id !== selectedId, flash: p.id === flashId, moving: p.id === movingId }"
+             :class="{ prophet: p.n.special === 'prophet', couple: !!p.n.spouse, custom: !p.n.verified, pending: pending.ids.has(p.id), selected: p.id === selectedId, lineage: lineageSet.has(p.id) && p.id !== selectedId, flash: flashIds.has(p.id), moving: p.id === movingId }"
              :style="{ left: (p.x - p.w / 2) + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' }"
              @click="onNodeClick(p.id)">
           <span class="gen">{{ ar(p.gen) }}</span>
@@ -478,7 +493,7 @@ input,textarea{font:inherit;color:inherit}
             <span v-if="p.meta" class="n-meta">{{ p.meta }}</span>
           </template>
 
-          <button class="node-add" title="إضافة ابن" aria-label="إضافة ابن" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
+          <button class="node-add" title="إضافة أبناء" aria-label="إضافة أبناء" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
           <button v-if="p.kids" class="node-toggle" :class="{ closed: p.collapsed }" :title="p.collapsed ? 'إظهار الفرع' : 'طي الفرع'"
                   @pointerdown.stop @click.stop="toggleCollapse(p.id)">{{ p.collapsed ? '+' + ar(p.hidden) : '−' }}</button>
         </div>
@@ -525,10 +540,33 @@ input,textarea{font:inherit;color:inherit}
   </main>
 
   <div v-if="modal" class="overlay" @click.self="modal = null">
-    <form class="dialog" @submit.prevent="saveModal">
-      <h2>{{ modal.mode === 'add' ? (modal.form.gender === 'f' ? 'إضافة ابنة جديدة' : 'إضافة ابن جديد') : 'تعديل البيانات' }}</h2>
-      <p v-if="modal.mode === 'add'" class="d-sub">{{ modal.form.gender === 'f' ? 'ابنة' : 'ابن' }}: <b>{{ parentShort }}</b></p>
-      <p v-else class="d-sub">الجيل {{ ar(genOf(modal.id)) }}</p>
+    <form v-if="modal.mode === 'add'" class="dialog" @submit.prevent="saveModal">
+      <h2>إضافة أبناء</h2>
+      <p class="d-sub">إلى: <b>{{ parentShort }}</b></p>
+      <p class="d-hint">اكتب الاسم واضغط <kbd>Enter</kbd> لإضافة اسم آخر، أو الصق عدة أسماء دفعة واحدة. اللقب والميلاد وبقية البيانات تُضاف لاحقاً من «تعديل».</p>
+      <ol class="kid-rows">
+        <li v-for="(r, i) in modal.rows" :key="r.key" class="kid-row">
+          <span class="kr-num">{{ ar(i + 1) }}</span>
+          <input :id="'kid-' + r.key" class="kr-name" v-model="r.name" maxlength="40" :placeholder="i === 0 ? 'مثال: أحمد' : 'اسم آخر…'" autocomplete="off"
+                 :aria-label="'اسم الفرد ' + ar(i + 1)" @keydown.enter.prevent="onRowEnter(i)" @keydown.backspace="onRowBackspace($event, i)" @paste="onRowPaste($event, i)">
+          <div class="seg mini" role="radiogroup" :aria-label="'ابن أم ابنة: ' + (r.name || ar(i + 1))">
+            <button type="button" role="radio" :aria-checked="r.gender === 'm'" :class="{ on: r.gender === 'm' }" @click="r.gender = 'm'">ابن</button>
+            <button type="button" role="radio" :aria-checked="r.gender === 'f'" :class="{ on: r.gender === 'f' }" @click="r.gender = 'f'">ابنة</button>
+          </div>
+          <button type="button" class="kr-del" title="حذف السطر" aria-label="حذف السطر" :disabled="modal.rows.length === 1 && !r.name" @click="removeRow(i)">×</button>
+          <span v-if="rowWarning(r)" class="kr-warn">{{ rowWarning(r) }}</span>
+        </li>
+      </ol>
+      <button v-if="modal.rows.length < MAX_ROWS" type="button" class="link add-row" @click="addRow()">+ إضافة اسم آخر</button>
+      <div class="d-actions">
+        <button type="submit" class="btn primary" :disabled="!validRows.length">{{ validRows.length > 1 ? 'حفظ ' + ar(validRows.length) + ' أبناء' : 'حفظ' }}</button>
+        <button type="button" class="btn" @click="modal = null">إلغاء</button>
+      </div>
+    </form>
+
+    <form v-else class="dialog" @submit.prevent="saveModal">
+      <h2>تعديل البيانات</h2>
+      <p class="d-sub">الجيل {{ ar(genOf(modal.id)) }}</p>
 
       <label class="field"><span>الاسم <span class="req">*</span></span>
         <input id="f-name" class="big" v-model="modal.form.name" required maxlength="40" placeholder="مثال: أحمد" autocomplete="off">
@@ -677,7 +715,7 @@ createApp({
     const menuOpen = ref(false);
     const modal = ref(null);
     const toast = ref('');
-    const flashId = ref(null);
+    const flashIds = ref(new Set());
     const movingId = ref(null);
     const logoOk = ref(true);
 
@@ -1153,9 +1191,64 @@ createApp({
     }
 
     // ---------- add / edit / delete ----------
-    const emptyForm = () => ({ name: '', laqab: '', gender: 'm', birth: '', death: '', note: '' });
+    const MAX_ROWS = 30;
+    let rowKey = 0;
+    const newRow = (name = '', gender = 'm') => ({ key: ++rowKey, name, gender });
+    function focusRow(i) {
+      nextTick(() => {
+        const r = modal.value && modal.value.rows && modal.value.rows[i];
+        const el = r && document.getElementById('kid-' + r.key);
+        if (el) el.focus();
+      });
+    }
+    function openAdd(parentId) {
+      modal.value = { mode: 'add', parent: parentId, rows: [newRow()] };
+      focusRow(0);
+    }
+    function addRow() {
+      const rows = modal.value.rows;
+      if (rows.length >= MAX_ROWS) return;
+      rows.push(newRow());
+      focusRow(rows.length - 1);
+    }
+    function removeRow(i) {
+      const rows = modal.value.rows;
+      if (rows.length === 1) { rows[0].name = ''; focusRow(0); return; }
+      rows.splice(i, 1);
+      focusRow(Math.min(i, rows.length - 1));
+    }
+    function onRowEnter(i) {
+      const rows = modal.value.rows;
+      if (!rows[i].name.trim()) { if (validRows.value.length) saveModal(); return; }   // Enter على سطر فارغ = حفظ
+      if (i === rows.length - 1) addRow(); else focusRow(i + 1);
+    }
+    function onRowBackspace(e, i) {
+      const rows = modal.value.rows;
+      if (!rows[i].name && rows.length > 1) { e.preventDefault(); rows.splice(i, 1); focusRow(Math.max(0, i - 1)); }
+    }
+    function onRowPaste(e, i) {
+      const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+      const names = text.split(/[\n\r,،;؛\t]+/).map(x => x.trim()).filter(Boolean);
+      if (names.length < 2) return;                       // اسم واحد: لصق عادي
+      e.preventDefault();
+      const rows = modal.value.rows;
+      if (!rows[i].name.trim()) rows[i].name = names.shift().slice(0, 40);
+      const room = MAX_ROWS - rows.length;
+      const extra = names.slice(0, room).map(n => newRow(n.slice(0, 40), rows[i].gender));
+      rows.splice(i + 1, 0, ...extra);
+      if (names.length > room) notify(`الحد الأقصى ${ar(MAX_ROWS)} اسماً في المرة الواحدة`);
+      focusRow(i + extra.length);
+    }
+    const validRows = computed(() => (modal.value && modal.value.mode === 'add') ? modal.value.rows.filter(r => r.name.trim()) : []);
+    function rowWarning(r) {
+      const n = norm(r.name);
+      if (!n) return '';
+      const m = modal.value;
+      if (m.rows.filter(x => norm(x.name) === n).length > 1) return 'الاسم مكرر في القائمة';
+      const exists = (kidsMap.value.get(m.parent) || []).some(id => norm(byId.value.get(id).name) === n);
+      return exists ? 'يوجد فرد بهذا الاسم تحت الأب نفسه' : '';
+    }
     const focusName = () => nextTick(() => { const el = document.getElementById('f-name'); if (el) el.focus(); });
-    function openAdd(parentId) { modal.value = { mode: 'add', parent: parentId, form: emptyForm() }; focusName(); }
     function openEdit(id) {
       const n = byId.value.get(id);
       if (!n || n.verified) return;
@@ -1165,28 +1258,47 @@ createApp({
     const parentShort = computed(() => (modal.value && modal.value.mode === 'add') ? chainFrom(modal.value.parent, 4) : '');
     const previewNasab = computed(() => {
       const m = modal.value;
-      if (!m) return '';
+      if (!m || m.mode !== 'edit') return '';
       const f = m.form, t = f.name.trim() + (f.laqab.trim() ? ' ' + f.laqab.trim() : '');
-      const pid = m.mode === 'add' ? m.parent : (byId.value.get(m.id) || {}).parent;
+      const pid = (byId.value.get(m.id) || {}).parent;
       return pid ? t + conn(f.gender) + chainFrom(pid, 5) : t;
     });
+    function flash(ids) {
+      flashIds.value = new Set(ids);
+      setTimeout(() => { if (ids.every(id => flashIds.value.has(id))) flashIds.value = new Set(); }, 1700);
+    }
     function saveModal() {
-      const m = modal.value, f = m.form;
-      if (!f.name.trim()) return;
+      const m = modal.value;
       if (m.mode === 'add') {
-        const member = cleanMember({ ...f, id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), parent: m.parent, addedAt: new Date().toISOString().slice(0, 10) });
+        const rows = validRows.value;
+        if (!rows.length) return;
+        const stamp = Date.now().toString(36), day = new Date().toISOString().slice(0, 10);
+        const added = rows.map((r, i) => cleanMember({
+          name: r.name, gender: r.gender, parent: m.parent, addedAt: day,
+          id: 'm' + stamp + i.toString(36) + Math.random().toString(36).slice(2, 4),
+        }));
         expandTo(m.parent);
         if (collapsed.value.has(m.parent)) toggleCollapse(m.parent);
-        ops.value = [...ops.value, { type: 'add', member }];
+        ops.value = [...ops.value, ...added.map(member => ({ type: 'add', member }))];
         flush();
         modal.value = null;
-        selectedId.value = member.id;
         panelOpen.value = true;
-        flashId.value = member.id;
-        setTimeout(() => { if (flashId.value === member.id) flashId.value = null; }, 1700);
-        nextTick(() => centerOn(member.id));
-        if (!server.value.available) notify(`تمت إضافة «${titleOf(member)}» — لا تنسَ حفظ family.json`);
+        flash(added.map(x => x.id));
+        if (added.length === 1) {
+          selectedId.value = added[0].id;
+          nextTick(() => centerOn(added[0].id));
+        } else {
+          selectedId.value = m.parent;            // نعرض الأب وقائمة أبنائه الجدد
+          nextTick(() => centerOn(m.parent));
+        }
+        if (!server.value.available) {
+          notify(added.length === 1
+            ? `تمت إضافة «${titleOf(added[0])}» — لا تنسَ حفظ family.json`
+            : `تمت إضافة ${ar(added.length)} أبناء — لا تنسَ حفظ family.json`);
+        }
       } else {
+        const f = m.form;
+        if (!f.name.trim()) return;
         const fields = cleanMember({ ...f, id: m.id, parent: 'x' });
         delete fields.id; delete fields.parent;
         ops.value = [...ops.value, { type: 'edit', id: m.id, fields }];
@@ -1421,11 +1533,12 @@ createApp({
 
     return {
       LOGO_FILE, ar, meta, rootId, loaded, loadError, logoOk,
-      selectedId, panelOpen, query, searchFocus, menuOpen, modal, toast, flashId, movingId, collapsed, locked, hasOffsets,
+      selectedId, panelOpen, query, searchFocus, menuOpen, modal, toast, flashIds, movingId, collapsed, locked, hasOffsets,
       k, animating, dragging, viewport,
       stats, pending, latestId, layout, placed, edges, lineageSet, stageStyle, mini, sel, results, parentShort, previewNasab,
       genOf, zoomBy, fitAll, goTo, closePanel, showOverview, toggleCollapse, expandAll, collapseAll, resetLayout, toggleLock,
       onPointerDown, onNodeClick, onMiniDown,
+      MAX_ROWS, validRows, addRow, removeRow, onRowEnter, onRowBackspace, onRowPaste, rowWarning,
       openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
       server, syncing, syncError, login, hasPassword, flush, askPassword, submitLogin, logout, saveLayout,
     };
