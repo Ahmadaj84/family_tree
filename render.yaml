@@ -27,5 +27,7 @@ services:
         value: family.json
       - key: GITHUB_TOKEN
         sync: false
+      - key: EDIT_USER
+        sync: false
       - key: EDIT_PASSWORD
         sync: false

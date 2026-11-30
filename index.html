@@ -291,6 +291,11 @@ input,textarea{font:inherit;color:inherit}
 .via{display:inline-block;font-size:11px;font-weight:500;color:var(--green);border:1px solid var(--green-2);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle;font-family:var(--font-ui)}
 .also{display:block;color:var(--green)}
 
+/* ---------- admin ---------- */
+.icon-btn.admin-on{background:var(--green);border-color:var(--green);color:#fff}
+.menu .menu-title{font-size:12px;color:var(--muted);padding:6px 12px 2px}
+.dialog .hint{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
 .tabs a{padding:7px 14px;border-radius:9px;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
@@ -401,7 +406,7 @@ input,textarea{font:inherit;color:inherit}
       </div>
     </div>
 
-    <nav class="tabs" aria-label="الصفحات">
+    <nav v-if="isAdmin" class="tabs" aria-label="الصفحات">
       <a href="#tree" :class="{ on: view === 'tree' }" :aria-current="view === 'tree' ? 'page' : null">الشجرة</a>
       <a href="#income" :class="{ on: view === 'income' }" :aria-current="view === 'income' ? 'page' : null">توزيع الريع</a>
     </nav>
@@ -419,17 +424,21 @@ input,textarea{font:inherit;color:inherit}
     </div>
 
     <div class="actions">
-      <button v-if="server.available && (pending.count || syncing)" class="btn save-btn" :class="{ syncing, error: !!syncError }"
+      <button v-if="isAdmin && server.available && (pending.count || syncing)" class="btn save-btn" :class="{ syncing, error: !!syncError }"
               :title="syncError ? 'تعذّر الحفظ: ' + syncError + ' — اضغط لإعادة المحاولة' : 'حفظ التغييرات على الخادم'" @click="flush(true)">
         <svg v-if="syncing" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
         <svg v-else width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>
         <span class="save-label">{{ syncing ? 'جارٍ الحفظ…' : syncError ? 'إعادة المحاولة' : 'حفظ على الخادم' }}</span>
         <span v-if="pending.count" class="badge">{{ ar(pending.count) }}</span>
       </button>
-      <button v-else-if="!server.available && pending.count" class="btn save-btn" title="تنزيل family.json بعد التعديلات" @click="exportData">
+      <button v-else-if="isAdmin && !server.available && pending.count" class="btn save-btn" title="تنزيل family.json بعد التعديلات" @click="exportData">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         <span class="save-label">حفظ family.json</span>
         <span class="badge">{{ ar(pending.count) }}</span>
+      </button>
+      <button class="icon-btn" :class="{ 'admin-on': isAdmin }" :title="isAdmin ? 'أنت مسجّل كمدير — اضغط لتسجيل الخروج' : 'دخول المدير'"
+              :aria-label="isAdmin ? 'تسجيل خروج المدير' : 'دخول المدير'" @click="adminButton">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       </button>
       <button class="icon-btn" title="عن الشجرة" aria-label="عن الشجرة" @click="showOverview">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
@@ -442,19 +451,23 @@ input,textarea{font:inherit;color:inherit}
           <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
         </button>
         <div v-if="menuOpen" class="menu" @click="menuOpen = false">
-          <button @click="exportData" :disabled="!loaded">تنزيل family.json</button>
-          <button @click="$refs.importInput.click()">فتح ملف family.json…</button>
-          <button @click="discardChanges" :disabled="!pending.count" class="danger">التراجع عن التغييرات غير المحفوظة</button>
-          <hr>
+          <template v-if="isAdmin">
+            <div class="menu-title">المدير</div>
+            <button @click="exportData" :disabled="!loaded">تنزيل family.json</button>
+            <button @click="$refs.importInput.click()">فتح ملف family.json…</button>
+            <button @click="discardChanges" :disabled="!pending.count" class="danger">التراجع عن التغييرات غير المحفوظة</button>
+            <hr>
+          </template>
           <button @click="expandAll">فتح كل الفروع</button>
           <button @click="collapseAll">طي كل الفروع</button>
           <button @click="resetLayout" :disabled="!hasOffsets">إعادة الترتيب التلقائي</button>
-          <button v-if="server.available" @click="saveLayout">حفظ ترتيب البطاقات على الخادم</button>
-          <template v-if="server.available && server.passwordRequired">
-            <hr>
-            <button v-if="hasPassword" @click="logout">تسجيل الخروج من التعديل</button>
-            <button v-else @click="askPassword()">تسجيل الدخول للتعديل…</button>
+          <button v-if="isAdmin && server.available" @click="saveLayout">حفظ ترتيب البطاقات على الخادم</button>
+          <hr>
+          <template v-if="isAdmin">
+            <button v-if="!serverAuth" @click="openAdmin('change')">تغيير اسم المستخدم وكلمة المرور…</button>
+            <button @click="logout">تسجيل خروج المدير</button>
           </template>
+          <button v-else @click="openAdmin()">دخول المدير…</button>
         </div>
       </div>
       <input type="file" ref="importInput" accept=".json,application/json" hidden @change="importData">
@@ -470,7 +483,7 @@ input,textarea{font:inherit;color:inherit}
         <h2>{{ sel.title }} <small v-if="sel.honor">{{ sel.honor }}</small></h2>
         <div v-if="!sel.special && !sel.spouse" class="p-photo">
           <img :src="sel.photo || LOGO_FILE" :alt="'صورة ' + sel.title">
-          <div class="ph-btns">
+          <div v-if="isAdmin" class="ph-btns">
             <button class="btn" :disabled="photoBusy" @click="$refs.photoInput.click()">{{ photoBusy ? 'جارٍ التجهيز…' : (sel.photo ? 'تغيير الصورة' : 'إضافة صورة') }}</button>
             <button v-if="sel.photo" class="btn danger" @click="setPhoto(sel.id, '')">إزالة الصورة</button>
           </div>
@@ -486,7 +499,7 @@ input,textarea{font:inherit;color:inherit}
           <span v-else-if="pending.ids.has(sel.id)" class="chip chip-pending">{{ server.available ? 'لم يُحفظ على الخادم بعد' : 'غير محفوظ في family.json' }}</span>
           <span v-else class="chip chip-added">مُضاف</span>
         </div>
-        <div v-if="!(sel.verified && sel.death)" class="status-row">
+        <div v-if="isAdmin && !(sel.verified && sel.death)" class="status-row">
           <span>الحالة:</span>
           <div class="seg mini" role="radiogroup" aria-label="الحالة">
             <button type="button" role="radio" :aria-checked="!sel.dead" :class="{ on: !sel.dead }" @click="setStatus(sel.id, false)">{{ sel.gender === 'f' ? 'حية' : 'حي' }}</button>
@@ -496,12 +509,12 @@ input,textarea{font:inherit;color:inherit}
         <p v-if="sel.note" class="p-note">{{ sel.note }}</p>
 
         <div class="p-actions">
-          <button class="btn primary" @click="openAdd(sel.id)">
+          <button v-if="isAdmin" class="btn primary" @click="openAdd(sel.id)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             إضافة أبناء
           </button>
-          <button v-if="!sel.verified" class="btn" @click="openEdit(sel.id)">تعديل</button>
-          <button v-if="!sel.verified" class="btn danger" @click="removeNode(sel.id)">حذف</button>
+          <button v-if="isAdmin && !sel.verified" class="btn" @click="openEdit(sel.id)">تعديل</button>
+          <button v-if="isAdmin && !sel.verified" class="btn danger" @click="removeNode(sel.id)">حذف</button>
           <button v-if="sel.childCount" class="btn" @click="toggleCollapse(sel.id)">{{ collapsed.has(sel.id) ? 'إظهار الفرع' : 'طي الفرع' }}</button>
         </div>
 
@@ -546,12 +559,12 @@ input,textarea{font:inherit;color:inherit}
           <div class="stat"><b>{{ ar(stats.gens) }}</b><span>جيلاً</span></div>
           <div class="stat"><b>{{ ar(pending.count) }}</b><span>تغيير غير محفوظ</span></div>
         </div>
-        <div class="sync-state" :class="{ on: server.available }">
+        <div v-if="isAdmin" class="sync-state" :class="{ on: server.available }">
           <span class="dot"></span>
           <span v-if="server.available">الحفظ تلقائي على الخادم في <code>family.json</code>{{ server.passwordRequired ? (hasPassword ? ' — أنت مسجّل للتعديل' : ' — التعديل بكلمة سر') : '' }}</span>
           <span v-else>وضع العرض الثابت — الحفظ بتنزيل <code>family.json</code></span>
         </div>
-        <div v-if="pending.count" class="save-note">
+        <div v-if="isAdmin && pending.count" class="save-note">
           <template v-if="server.available">
             <b>لديك {{ ar(pending.count) }} تغيير لم يُحفظ على الخادم بعد.</b>
             <span v-if="syncError">السبب: {{ syncError }}</span>
@@ -574,9 +587,11 @@ input,textarea{font:inherit;color:inherit}
             <li>اضغط على أي اسم لعرض نسبه الكامل وأبنائه.</li>
             <li>اسحب أي بطاقة لتحريكها مع فرعها، واسحب الخلفية للتنقل.</li>
             <li>زر <b>−</b> أسفل البطاقة يطوي الفرع، و<b>+</b> يُظهره.</li>
-            <li>اضغط «إضافة أبناء» لإضافة ابن أو أكثر تحت الأب نفسه، ثم أكمل بياناتهم لاحقاً من «تعديل».</li>
-            <li v-if="server.available">تُحفظ الإضافات مباشرة على الخادم ويراها الجميع.</li>
-            <li v-else>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
+            <template v-if="isAdmin">
+              <li>اضغط «إضافة أبناء» لإضافة ابن أو أكثر تحت الأب نفسه، ثم أكمل بياناتهم لاحقاً من «تعديل».</li>
+              <li v-if="server.available">تُحفظ الإضافات مباشرة على الخادم ويراها الجميع.</li>
+              <li v-else>بعد الإضافة اضغط «حفظ family.json» وارفع الملف إلى المستودع.</li>
+            </template>
           </ol>
         </section>
         <section class="p-sec">
@@ -624,7 +639,7 @@ input,textarea{font:inherit;color:inherit}
             </span>
           </template>
 
-          <button class="node-add" title="إضافة أبناء" aria-label="إضافة أبناء" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
+          <button v-if="isAdmin" class="node-add" title="إضافة أبناء" aria-label="إضافة أبناء" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
           <button v-if="p.kids && !p.inBox" class="node-toggle" :class="{ closed: p.collapsed }" :title="p.collapsed ? 'إظهار الفرع' : 'طي الفرع'"
                   @pointerdown.stop @click.stop="toggleCollapse(p.id)">{{ p.collapsed ? '+' + ar(p.hidden) : '−' }}</button>
         </div>
@@ -670,7 +685,7 @@ input,textarea{font:inherit;color:inherit}
     </section>
   </main>
 
-  <section v-if="view === 'income' && loaded" class="income">
+  <section v-if="view === 'income' && loaded && isAdmin" class="income">
     <div class="inc-wrap">
       <div class="inc-head">
         <div>
@@ -848,15 +863,23 @@ input,textarea{font:inherit;color:inherit}
 
   <div v-if="login" class="overlay" @click.self="login = null">
     <form class="dialog" @submit.prevent="submitLogin">
-      <h2>كلمة سر التعديل</h2>
-      <p class="d-sub">أدخل كلمة السر لحفظ التغييرات على الخادم. يستطيع أي شخص تصفّح الشجرة، أما التعديل فلمن يملك كلمة السر.</p>
-      <label class="field">كلمة السر
-        <input id="f-pass" type="password" v-model="login.password" required autocomplete="current-password">
+      <h2>{{ login.mode === 'login' ? 'دخول المدير' : login.mode === 'setup' ? 'إنشاء حساب المدير' : 'تغيير بيانات الدخول' }}</h2>
+      <p v-if="login.mode === 'setup'" class="d-sub">لم يُنشأ حساب للمدير بعد. اختر اسم مستخدم وكلمة مرور لإدارة الشجرة وتوزيع الريع.</p>
+      <p v-else-if="login.mode === 'change'" class="d-sub">اختر اسم مستخدم وكلمة مرور جديدين.</p>
+      <label class="field">اسم المستخدم
+        <input id="f-user" v-model="login.user" required autocomplete="username" autocapitalize="off" spellcheck="false" dir="auto">
       </label>
-      <label class="check"><input type="checkbox" v-model="login.remember"> تذكّرني على هذا الجهاز</label>
+      <label class="field">كلمة المرور
+        <input type="password" v-model="login.password" required :autocomplete="login.mode === 'login' ? 'current-password' : 'new-password'">
+      </label>
+      <label v-if="login.mode !== 'login'" class="field">تأكيد كلمة المرور
+        <input type="password" v-model="login.confirm" required autocomplete="new-password">
+      </label>
+      <label v-if="login.mode === 'login'" class="check"><input type="checkbox" v-model="login.remember"> تذكّرني على هذا الجهاز</label>
       <p v-if="login.error" class="login-err">{{ login.error }}</p>
+      <p v-if="login.mode !== 'login' && !serverAuth" class="hint">لا تُحفظ كلمة المرور نفسها، بل بصمة مشفّرة منها في family.json. بعد الحفظ نزّل family.json وارفعه إلى المستودع ليُعتمد الحساب.</p>
       <div class="d-actions">
-        <button type="submit" class="btn primary" :disabled="login.busy">{{ login.busy ? 'جارٍ التحقق…' : 'دخول' }}</button>
+        <button type="submit" class="btn primary" :disabled="login.busy">{{ login.busy ? 'جارٍ التحقق…' : login.mode === 'login' ? 'دخول' : 'حفظ' }}</button>
         <button type="button" class="btn" @click="login = null">إلغاء</button>
       </div>
     </form>
@@ -889,6 +912,9 @@ const KEYS = {
   offsets: 'familyTree.offsets.v2',    // مواضع البطاقات بعد تحريكها
   locked: 'familyTree.locked.v2',
   password: 'familyTree.editPassword',
+  user: 'familyTree.editUser',
+  adminToken: 'familyTree.adminToken',
+  adminPending: 'familyTree.adminPending',
   amount: 'familyTree.income.amount',
   currency: 'familyTree.income.currency',
   theme: 'familyTree.theme',
@@ -972,6 +998,21 @@ createApp({
     const login = ref(null);
     const password = ref(readPassword());
     const hasPassword = computed(() => !!password.value);
+
+    // ---------- المدير ----------
+    // على الخادم: يتحقق server.js من اسم المستخدم وكلمة المرور.
+    // على الاستضافة الثابتة: نقارن ببصمة PBKDF2 محفوظة في meta.admin داخل family.json.
+    const ADMIN_ITER = 210000;
+    const serverAuth = computed(() => server.value.available && server.value.passwordRequired);
+    const adminPending = ref(store.json(KEYS.adminPending, null));   // حساب جديد لم يُرفع بعد
+    const fileAdmin = computed(() => (fileData.value && fileData.value.meta && fileData.value.meta.admin) || null);
+    const effAdmin = computed(() => adminPending.value || fileAdmin.value);
+    const adminDirty = computed(() => !!adminPending.value && (!fileAdmin.value || fileAdmin.value.hash !== adminPending.value.hash));
+    const readToken = () => { try { return sessionStorage.getItem(KEYS.adminToken) || localStorage.getItem(KEYS.adminToken) || ''; } catch (e) { return ''; } };
+    const adminToken = ref(readToken());
+    const isAdmin = computed(() => serverAuth.value
+      ? !!password.value
+      : !!(effAdmin.value && effAdmin.value.hash && adminToken.value === effAdmin.value.hash));
     const ops = ref(store.json(KEYS.ops, []));
     const offsets = ref(store.json(KEYS.offsets, null));       // null = استخدم ترتيب الملف
     const collapsed = ref(new Set());                          // تبدأ الصفحة دائماً بالعرض الافتراضي (يُحدَّد عند تحميل البيانات)
@@ -1045,7 +1086,7 @@ createApp({
       members.value.forEach(m => { const f = fileMap.get(m.id); if (!f || !sameMember(f, m)) ids.add(m.id); });
       const now = new Set(members.value.map(m => m.id));
       fileMap.forEach((_, id) => { if (!now.has(id)) removed++; });
-      return { ids, count: ids.size + removed };
+      return { ids, count: ids.size + removed + (adminDirty.value ? 1 : 0) };
     });
     // إذا أصبح الملف مطابقاً (بعد رفعه للمستودع) نمسح السجل المحلي
     watch(() => [loaded.value, pending.value.count], ([isLoaded, count]) => {
@@ -1571,6 +1612,13 @@ createApp({
       if (vp && vp.clientWidth) vpSize.value = { w: vp.clientWidth, h: vp.clientHeight };
     }
     function onHash() { view.value = location.hash === '#income' ? 'income' : 'tree'; }
+    watch(() => [view.value, isAdmin.value, loaded.value], ([v, admin, isLoaded]) => {
+      if (v === 'income' && isLoaded && !admin) {
+        view.value = 'tree';
+        history.replaceState(null, '', '#tree');
+        openAdmin();
+      }
+    });
     watch(view, v => {
       if (v === 'tree') nextTick(() => { measureVp(); if (!viewReady && loaded.value) initView(); });
       menuOpen.value = false;
@@ -1579,6 +1627,7 @@ createApp({
     // ---------- الصورة الشخصية (الافتراضية: الشعار) ----------
     const photoBusy = ref(false);
     function setPhoto(id, photo) {
+      if (!isAdmin.value) return;
       const n = byId.value.get(id);
       if (!n || (n.photo || '') === photo) return;
       ops.value = [...ops.value, { type: 'photo', id, photo }];
@@ -1620,6 +1669,7 @@ createApp({
 
     // ---------- الحالة: حي / متوفى ----------
     function setStatus(id, dead) {
+      if (!isAdmin.value) return;
       const n = byId.value.get(id);
       if (!n || isDead(n) === dead) return;
       ops.value = [...ops.value, { type: 'status', id, deceased: dead }];
@@ -1809,6 +1859,7 @@ createApp({
       });
     }
     function openAdd(parentId) {
+      if (!isAdmin.value) return;
       modal.value = { mode: 'add', parent: parentId, rows: [newRow()], mother: '' };
       motherQuery.value = '';
       focusRow(0);
@@ -1858,6 +1909,7 @@ createApp({
     }
     const focusName = () => nextTick(() => { const el = document.getElementById('f-name'); if (el) el.focus(); });
     function openEdit(id) {
+      if (!isAdmin.value) return;
       const n = byId.value.get(id);
       if (!n || n.verified) return;
       modal.value = { mode: 'edit', id, mother: n.mother || '', form: { name: n.name, laqab: n.laqab || '', gender: n.gender, birth: n.birth || '', death: n.death || '', note: n.note || '' } };
@@ -1916,6 +1968,7 @@ createApp({
       }
     }
     function removeNode(id) {
+      if (!isAdmin.value) return;
       const n = byId.value.get(id);
       if (!n || n.verified) return;
       const sub = descendants(id);
@@ -1929,6 +1982,7 @@ createApp({
       if (!confirm(`سيتم التراجع عن ${ar(pending.value.count)} تغيير لم يُحفظ في family.json. هل أنت متأكد؟`)) return;
       ops.value = [];
       syncError.value = '';
+      if (adminDirty.value && fileAdmin.value) discardAdminPending();
       if (selectedId.value && !fileMembers.value.some(m => m.id === selectedId.value)) selectedId.value = null;
       notify('تم التراجع عن التغييرات');
     }
@@ -1974,10 +2028,25 @@ createApp({
       password.value = pw;
     }
     function forgetPassword() {
-      try { sessionStorage.removeItem(KEYS.password); localStorage.removeItem(KEYS.password); } catch (e) { /* ignore */ }
+      try { sessionStorage.removeItem(KEYS.password); localStorage.removeItem(KEYS.password); sessionStorage.removeItem(KEYS.user); localStorage.removeItem(KEYS.user); } catch (e) { /* ignore */ }
       password.value = '';
     }
-    function logout() { forgetPassword(); notify('تم تسجيل الخروج'); }
+    function storeToken(t, remember) {
+      try { sessionStorage.setItem(KEYS.adminToken, t); } catch (e) { /* ignore */ }
+      try { if (remember) localStorage.setItem(KEYS.adminToken, t); else localStorage.removeItem(KEYS.adminToken); } catch (e) { /* ignore */ }
+      adminToken.value = t;
+    }
+    function logout() {
+      forgetPassword();
+      try { sessionStorage.removeItem(KEYS.adminToken); localStorage.removeItem(KEYS.adminToken); } catch (e) { /* ignore */ }
+      adminToken.value = '';
+      modal.value = null;
+      notify('تم تسجيل خروج المدير');
+    }
+    function adminButton() {
+      if (!isAdmin.value) { openAdmin(); return; }
+      if (confirm('تسجيل خروج المدير؟')) logout();
+    }
     async function detectServer() {
       try {
         const r = await fetch(API + 'status', { cache: 'no-store' });
@@ -1988,26 +2057,82 @@ createApp({
         }
       } catch (e) { /* موقع ثابت بدون خادم */ }
     }
-    function askPassword(error) {
-      login.value = { password: '', remember: true, error: error || '', busy: false };
-      nextTick(() => { const el = document.getElementById('f-pass'); if (el) el.focus(); });
+    const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+    async function credHash(user, pass, saltHex, iter) {
+      if (!window.crypto || !crypto.subtle) throw new Error('nocrypto');
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(user.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveBits']);
+      const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, key, 256);
+      return hex(new Uint8Array(bits));
     }
+    function openAdmin(mode) {
+      const m = mode || (serverAuth.value || effAdmin.value ? 'login' : 'setup');
+      login.value = { mode: m, user: '', password: '', confirm: '', remember: true, error: '', busy: false };
+      menuOpen.value = false;
+      nextTick(() => { const el = document.getElementById('f-user'); if (el) el.focus(); });
+    }
+    const askPassword = error => { openAdmin('login'); if (error) login.value.error = error; };
+    let failCount = 0, lockUntil = 0;
     async function submitLogin() {
       const l = login.value;
-      l.busy = true; l.error = '';
+      l.error = '';
+      if (Date.now() < lockUntil) { l.error = 'محاولات كثيرة — انتظر قليلاً ثم حاول مرة أخرى'; return; }
+      l.busy = true;
       try {
-        const r = await fetch(API + 'login', { method: 'POST', headers: { 'X-Edit-Password': l.password } });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) { l.error = j.error || 'كلمة السر غير صحيحة'; return; }
-        storePassword(l.password, l.remember);
+        if (l.mode === 'login') {
+          if (serverAuth.value) {
+            const r = await fetch(API + 'login', { method: 'POST', headers: { 'X-Edit-User': encodeURIComponent(l.user.trim()), 'X-Edit-Password': encodeURIComponent(l.password) } });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { l.error = j.error || 'اسم المستخدم أو كلمة المرور غير صحيحة'; return; }
+            storePassword(l.password, l.remember);
+            try { sessionStorage.setItem(KEYS.user, l.user.trim()); if (l.remember) localStorage.setItem(KEYS.user, l.user.trim()); } catch (e) { /* ignore */ }
+          } else {
+            const a = effAdmin.value;
+            const h = await credHash(l.user, l.password, a.salt, a.iter || ADMIN_ITER);
+            if (h !== a.hash) {
+              failCount += 1;
+              if (failCount >= 5) { lockUntil = Date.now() + 30000; failCount = 0; }
+              l.error = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+              return;
+            }
+            failCount = 0;
+            storeToken(h, l.remember);
+          }
+          login.value = null;
+          notify('مرحباً بك — تم الدخول كمدير');
+          if (ops.value.length) flush();
+          return;
+        }
+        // إنشاء الحساب أو تغييره (الاستضافة الثابتة)
+        if (l.user.trim().length < 3) { l.error = 'اسم المستخدم ٣ أحرف على الأقل'; return; }
+        if (l.password.length < 8) { l.error = 'كلمة المرور ٨ أحرف على الأقل'; return; }
+        if (l.password !== l.confirm) { l.error = 'كلمتا المرور غير متطابقتين'; return; }
+        const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+        const hash = await credHash(l.user, l.password, salt, ADMIN_ITER);
+        adminPending.value = { salt, iter: ADMIN_ITER, hash };
+        store.set(KEYS.adminPending, JSON.stringify(adminPending.value));
+        storeToken(hash, true);
         login.value = null;
-        notify('تم تسجيل الدخول');
-        if (ops.value.length) flush(true);
+        notify('تم حفظ بيانات المدير — نزّل family.json وارفعه ليُعتمد');
       } catch (e) {
-        l.error = 'تعذّر الاتصال بالخادم';
+        l.error = e && e.message === 'nocrypto'
+          ? 'المتصفح لا يدعم التحقق الآمن هنا — افتح الموقع عبر https'
+          : (serverAuth.value ? 'تعذّر الاتصال بالخادم' : 'حدث خطأ — حاول مرة أخرى');
       } finally {
         if (login.value) login.value.busy = false;
       }
+    }
+    // إذا أصبح الحساب الجديد موجوداً في family.json المرفوع نحذف النسخة المحلية
+    watch(fileAdmin, fa => {
+      if (adminPending.value && fa && fa.hash === adminPending.value.hash) {
+        adminPending.value = null;
+        try { localStorage.removeItem(KEYS.adminPending); } catch (e) { /* ignore */ }
+      }
+    });
+    function discardAdminPending() {
+      adminPending.value = null;
+      try { localStorage.removeItem(KEYS.adminPending); } catch (e) { /* ignore */ }
     }
     let flushing = false;
     async function flush() {
@@ -2018,7 +2143,12 @@ createApp({
       let again = false;
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (password.value) headers['X-Edit-Password'] = password.value;
+        if (password.value) {
+          headers['X-Edit-Password'] = encodeURIComponent(password.value);
+          let u = '';
+          try { u = sessionStorage.getItem(KEYS.user) || localStorage.getItem(KEYS.user) || ''; } catch (e) { /* ignore */ }
+          headers['X-Edit-User'] = encodeURIComponent(u);
+        }
         const r = await fetch(API + 'ops', { method: 'POST', headers, body: JSON.stringify({ ops: batch }) });
         const j = await r.json().catch(() => ({}));
         if (r.status === 401) {
@@ -2058,8 +2188,9 @@ createApp({
     }
     function onVisibility() { if (document.visibilityState === 'visible') refresh(); }
     function exportData() {
+      if (!isAdmin.value) return;
       const out = {
-        meta: fileData.value.meta,
+        meta: effAdmin.value ? { ...fileData.value.meta, admin: effAdmin.value } : fileData.value.meta,
         updatedAt: new Date().toISOString(),
         layout: effOffsets.value,
         members: members.value.map(m => { const c = { ...m }; if (!c.verified) delete c.verified; if (!c.parent) c.parent = null; return c; }),
@@ -2158,6 +2289,7 @@ createApp({
       MAX_ROWS, validRows, addRow, removeRow, onRowEnter, onRowBackspace, onRowPaste, rowWarning,
       openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
       server, syncing, syncError, login, hasPassword, flush, askPassword, submitLogin, logout, saveLayout,
+      isAdmin, serverAuth, adminButton, openAdmin,
       motherEdges, motherQuery, motherFocus, motherResults, motherOf, pickMother,
       photoBusy, setPhoto, onPhotoFile,
       view, setStatus, incomeAmount, incomeCurrency, amount, dist, distRows, toggleDist, money, fracText, percent, todayText, exportCsv, printIncome,

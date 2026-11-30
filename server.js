@@ -14,7 +14,8 @@
  * المتغيرات:
  *   PORT            المنفذ (الافتراضي 3000)
  *   HOST            عنوان الاستماع (الافتراضي 0.0.0.0)
- *   EDIT_PASSWORD   كلمة سر التعديل. إن لم تُحدَّد يصبح التعديل متاحاً للجميع.
+ *   EDIT_USER       اسم مستخدم المدير (اختياري؛ إن حُدِّد يجب إدخاله مع كلمة المرور)
+ *   EDIT_PASSWORD   كلمة مرور المدير. إن لم تُحدَّد يصبح التعديل متاحاً للجميع.
  *   TRUST_PROXY     1 إذا كان الخادم خلف وكيل (مثل Render) لمعرفة عنوان الزائر الحقيقي
  *
  *   GITHUB_TOKEN    رمز وصول بصلاحية Contents: Read and write على المستودع
@@ -39,6 +40,7 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 const PASSWORD = process.env.EDIT_PASSWORD || '';
+const EDIT_USER = (process.env.EDIT_USER || '').trim().toLowerCase();
 const TRUST_PROXY = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true';
 const DATA_FILE = path.resolve(ROOT, process.env.DATA_FILE || 'family.json');
 const BACKUP_DIR = path.resolve(ROOT, process.env.BACKUP_DIR || 'backups');
@@ -348,14 +350,17 @@ function checkPassword(req) {
   const ip = clientIp(req);
   const f = failures.get(ip);
   if (f && f.until > Date.now()) throw new HttpError(429, 'محاولات كثيرة — حاول بعد دقيقة');
-  const given = Buffer.from(String(req.headers['x-edit-password'] || ''), 'utf8');
-  const want = Buffer.from(PASSWORD, 'utf8');
-  const ok = given.length === want.length && crypto.timingSafeEqual(given, want);
+  // تصل القيم مرمّزة (encodeURIComponent) حتى تعمل الحروف العربية في الترويسات
+  const dec = v => { try { return decodeURIComponent(String(v || '')); } catch (e) { return String(v || ''); } };
+  const same = (a, b) => { const x = Buffer.from(a, 'utf8'), y = Buffer.from(b, 'utf8'); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+  const passOk = same(dec(req.headers['x-edit-password']), PASSWORD);
+  const userOk = !EDIT_USER || same(dec(req.headers['x-edit-user']).trim().toLowerCase(), EDIT_USER);
+  const ok = passOk && userOk;
   if (!ok) {
     const n = (f ? f.count : 0) + 1;
     failures.set(ip, { count: n >= 5 ? 0 : n, until: n >= 5 ? Date.now() + 60000 : 0 });
     if (failures.size > 10000) failures.clear();
-    throw new HttpError(401, 'كلمة السر غير صحيحة');
+    throw new HttpError(401, 'اسم المستخدم أو كلمة المرور غير صحيحة');
   }
   failures.delete(ip);
 }
