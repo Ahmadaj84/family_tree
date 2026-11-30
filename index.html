@@ -934,7 +934,7 @@ const GAP_X = 30, ROW_H = 138, PAD = 70, MIN_K = 0.1, MAX_K = 2.5;
 // الترتيب الافتراضي: سلسلة النسب من علي زين العابدين إلى علوي تُرتَّب في صندوق
 // على شكل صفوف متعرّجة (كما في المشجرة الأصلية)
 const BOX_START = 'n4', BOX_END = 'n37', BOX_COLS = 6, BOX_GAP = 46;
-// الفروع المطوية عند فتح الصفحة (فرع عقيل)
+// عند فتح الصفحة: هذا الفرع وكل الفروع تحته مطوية، فتُفتح واحداً واحداً (فرع عقيل)
 const DEFAULT_COLLAPSED = ['n38'];
 const MINI_W = 120, MINI_H = 190;
 
@@ -955,7 +955,7 @@ createApp({
     const hasPassword = computed(() => !!password.value);
     const ops = ref(store.json(KEYS.ops, []));
     const offsets = ref(store.json(KEYS.offsets, null));       // null = استخدم ترتيب الملف
-    const collapsed = ref(new Set(DEFAULT_COLLAPSED));          // تبدأ الصفحة دائماً بالعرض الافتراضي
+    const collapsed = ref(new Set(DEFAULT_COLLAPSED));          // تبدأ الصفحة دائماً بالعرض الافتراضي (يُكمَّل عند تحميل البيانات)
     const locked = ref(store.get(KEYS.locked) === '1');
     const selectedId = ref(null);
     const panelOpen = ref(window.innerWidth >= 900);
@@ -1870,6 +1870,16 @@ createApp({
       const first = !loaded.value;
       loaded.value = true;
       loadError.value = '';
+      if (first) {
+        // نطوي الفرع الافتراضي وكل من له أبناء تحته
+        const s = new Set();
+        DEFAULT_COLLAPSED.forEach(id => {
+          if (!byId.value.has(id)) return;
+          s.add(id);
+          descendants(id).forEach(d => { if ((kidsMap.value.get(d) || []).length) s.add(d); });
+        });
+        collapsed.value = s;
+      }
       if (first && view.value === 'tree') nextTick(initView);
       if (source) notify(source);
     }
