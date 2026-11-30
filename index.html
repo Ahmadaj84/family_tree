@@ -267,8 +267,75 @@ input,textarea{font:inherit;color:inherit}
 .load-error p{margin:0 0 10px;line-height:1.8}
 .load-error .muted{color:var(--muted);font-size:14px}
 
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.tabs a{padding:7px 14px;border-radius:9px;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{background:var(--green);color:#fff}
+
+/* ---------- status (alive / deceased) ---------- */
+.status-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--ink-2)}
+.seg button.on.dead{background:var(--ink-2);color:var(--surface)}
+
+/* ---------- income page ---------- */
+.income{flex:1;overflow:auto;background:var(--bg)}
+.inc-wrap{max-width:1180px;margin:0 auto;padding:22px 18px 48px}
+.inc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.inc-head h2{margin:0;font-family:var(--font-name);font-size:30px}
+.inc-head p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.8}
+.inc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.inc-input{margin-top:18px;display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:18px;align-items:end}
+.amount-row{display:flex;gap:8px}
+.amount-row .amount{flex:1;min-width:0;font-family:var(--font-ui);font-size:22px;font-weight:600;padding:8px 14px}
+.amount-row .currency{width:84px;text-align:center}
+.inc-stats{margin:0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.inc-stats .stat b{font-size:20px}
+.rule{margin-top:14px;padding:12px 18px}
+.rule summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-2)}
+.rule ol{margin:10px 0 2px;padding-inline-start:20px;font-size:14px;line-height:1.9;color:var(--ink-2)}
+.inc-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.inc-grid h3{margin:0 0 4px;font-size:16px}
+.inc-grid h3 small{font-weight:400;color:var(--muted);font-size:12.5px;margin-inline-start:6px}
+.inc-sub{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.dist-tree{list-style:none;margin:0;padding:0}
+.drow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"c n s" "c i i";column-gap:8px;row-gap:2px;align-items:center;padding-top:6px;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.drow:last-child{border-bottom:0}
+.dcaret{grid-area:c;width:22px;height:22px;border:0;background:none;color:var(--muted);font-size:13px;line-height:1;padding:0;border-radius:6px}
+.dcaret:hover{background:var(--surface-2);color:var(--ink)}
+.dname{grid-area:n;font-family:var(--font-name);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .seg{grid-area:s}
+.drow .seg button{padding:3px 10px;font-size:12.5px}
+.dinfo{grid-area:i;font-size:12.5px;color:var(--muted)}
+.dinfo b{color:var(--green);font-size:14px}
+.dinfo em{font-style:normal;color:var(--gold);margin-inline-start:6px}
+.drow.k-recipient .dname{color:var(--green)}
+.drow.k-waiting .dname,.drow.k-none .dname{color:var(--muted);font-weight:400}
+.rtable{width:100%;border-collapse:collapse;font-size:14px}
+.rtable th{text-align:right;font-size:12px;font-weight:600;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+.rtable td{padding:8px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent);vertical-align:top}
+.rtable td.num{white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+.rtable .rn{font-family:var(--font-name);font-size:17px;font-weight:700;display:block}
+.rtable .rs{font-size:12px;color:var(--muted)}
+.rtable tfoot td{font-weight:600;border-bottom:0;padding-top:12px}
+.rtable .idx{color:var(--muted);width:28px}
+.empty-note{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
+.print-only{display:none}
+@media print{
+  body{overflow:visible;background:#fff}
+  #app{height:auto;display:block}
+  .topbar .actions,.topbar .search,.tabs,.no-print,.toast{display:none!important}
+  .income{overflow:visible}
+  .card{box-shadow:none;break-inside:avoid}
+  .inc-grid{display:block}
+  .inc-tree-card{display:none}
+  .print-only{display:block}
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:899px){
+  .inc-grid{grid-template-columns:1fr}
+  .inc-input{grid-template-columns:1fr}
   .panel{position:fixed;inset:auto 0 0 0;width:auto;max-height:62dvh;border:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:var(--shadow-lg);z-index:40;padding:22px 16px calc(24px + env(safe-area-inset-bottom))}
   .panel::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;border-radius:4px;background:var(--line);transform:translateX(-50%)}
   .hint{display:none}
@@ -280,7 +347,11 @@ input,textarea{font:inherit;color:inherit}
   .brand{min-width:0}
   .brand-text h1{font-size:17px;white-space:normal;line-height:1.35}
   .brand-text p{font-size:11.5px}
-  .search{order:3;flex-basis:100%;max-width:none}
+  .tabs{order:3}
+  .search{order:4;flex-basis:100%;max-width:none}
+  .tabs a{padding:6px 12px}
+  .inc-wrap{padding:16px 12px 40px}
+  .inc-head h2{font-size:25px}
   .save-btn{padding:0 10px}
   .save-label{display:none}
   .controls{left:12px;bottom:12px}
@@ -301,6 +372,11 @@ input,textarea{font:inherit;color:inherit}
         <p>{{ meta.subtitle }} · {{ ar(stats.count) }} فرداً · {{ ar(stats.gens) }} جيلاً</p>
       </div>
     </div>
+
+    <nav class="tabs" aria-label="الصفحات">
+      <a href="#tree" :class="{ on: view === 'tree' }" :aria-current="view === 'tree' ? 'page' : null">الشجرة</a>
+      <a href="#income" :class="{ on: view === 'income' }" :aria-current="view === 'income' ? 'page' : null">توزيع الريع</a>
+    </nav>
 
     <div class="search">
       <svg class="s-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -357,7 +433,7 @@ input,textarea{font:inherit;color:inherit}
     </div>
   </header>
 
-  <main class="main">
+  <main class="main" v-show="view === 'tree'">
     <aside v-if="panelOpen && loaded" class="panel">
       <button class="panel-close" aria-label="إغلاق" @click="closePanel">×</button>
 
@@ -372,6 +448,13 @@ input,textarea{font:inherit;color:inherit}
           <span v-if="sel.verified" class="chip chip-doc">موثّق في المشجرة</span>
           <span v-else-if="pending.ids.has(sel.id)" class="chip chip-pending">{{ server.available ? 'لم يُحفظ على الخادم بعد' : 'غير محفوظ في family.json' }}</span>
           <span v-else class="chip chip-added">مُضاف</span>
+        </div>
+        <div v-if="!(sel.verified && sel.death)" class="status-row">
+          <span>الحالة:</span>
+          <div class="seg mini" role="radiogroup" aria-label="الحالة">
+            <button type="button" role="radio" :aria-checked="!sel.dead" :class="{ on: !sel.dead }" @click="setStatus(sel.id, false)">{{ sel.gender === 'f' ? 'حية' : 'حي' }}</button>
+            <button type="button" role="radio" :aria-checked="sel.dead" :class="{ on: sel.dead, dead: sel.dead }" @click="setStatus(sel.id, true)">{{ sel.gender === 'f' ? 'متوفاة' : 'متوفى' }}</button>
+          </div>
         </div>
         <p v-if="sel.note" class="p-note">{{ sel.note }}</p>
 
@@ -539,6 +622,88 @@ input,textarea{font:inherit;color:inherit}
     </section>
   </main>
 
+  <section v-if="view === 'income' && loaded" class="income">
+    <div class="inc-wrap">
+      <div class="inc-head">
+        <div>
+          <h2>توزيع الريع</h2>
+          <p>على ذرية {{ dist.rootNames }} — بالتساوي بين الفرعين، ثم ينزل نصيب كل متوفى إلى أبنائه.</p>
+        </div>
+        <div class="inc-actions no-print">
+          <button class="btn" @click="exportCsv" :disabled="!dist.recipients.length">تصدير Excel (CSV)</button>
+          <button class="btn" @click="printIncome" :disabled="!dist.recipients.length">طباعة</button>
+        </div>
+      </div>
+
+      <div class="card inc-input">
+        <label class="field">مبلغ الريع
+          <div class="amount-row">
+            <input v-model="incomeAmount" class="amount" inputmode="decimal" placeholder="مثال: ١٠٠٠٠٠" autocomplete="off">
+            <input v-model="incomeCurrency" class="currency" maxlength="12" aria-label="العملة">
+          </div>
+        </label>
+        <div class="stats inc-stats">
+          <div class="stat"><b>{{ ar(dist.recipients.length) }}</b><span>مستحق</span></div>
+          <div v-for="b in dist.branches" :key="b.id" class="stat"><b>{{ money(b.cents) }}</b><span>فرع {{ b.title }} ({{ ar(b.count) }})</span></div>
+        </div>
+        <p v-if="amount.error" class="login-err">{{ amount.error }}</p>
+      </div>
+
+      <details class="card rule">
+        <summary>طريقة الحساب</summary>
+        <ol>
+          <li>يُقسم المبلغ بالتساوي بين {{ dist.rootNames }}.</li>
+          <li>الحيّ يأخذ نصيبه كاملاً، ولا يأخذ أبناؤه شيئاً ما دام حياً.</li>
+          <li>المتوفى يُقسم نصيبه بالتساوي على أبنائه وبناته، والبنت كالابن.</li>
+          <li>المتوفى الذي ليس له ذرية على قيد الحياة يذهب نصيبه إلى إخوته وأخواته.</li>
+          <li>المبالغ مقرّبة إلى هللتين، ومجموعها يساوي المبلغ كاملاً.</li>
+        </ol>
+      </details>
+
+      <div class="inc-grid">
+        <section class="card inc-tree-card">
+          <h3>شجرة التوزيع <small>حدّد الحيّ والمتوفى</small></h3>
+          <p class="inc-sub">أي تغيير في الحالة يُحفظ في family.json مثل بقية التعديلات.</p>
+          <ul class="dist-tree">
+            <li v-for="r in distRows" :key="r.id" class="drow" :class="'k-' + r.kind" :style="{ paddingInlineStart: (r.depth * 18) + 'px' }">
+              <button v-if="r.kids" class="dcaret" :aria-expanded="!r.closed" :aria-label="r.closed ? 'إظهار الأبناء' : 'إخفاء الأبناء'" @click="toggleDist(r)">{{ r.closed ? '◂' : '▾' }}</button>
+              <span v-else></span>
+              <span class="dname">{{ r.title }}</span>
+              <div class="seg mini" role="radiogroup" :aria-label="'حالة ' + r.title">
+                <button type="button" role="radio" :aria-checked="!r.dead" :class="{ on: !r.dead }" @click="setStatus(r.id, false)">{{ r.gender === 'f' ? 'حية' : 'حي' }}</button>
+                <button type="button" role="radio" :aria-checked="r.dead" :class="{ on: r.dead, dead: r.dead }" @click="setStatus(r.id, true)">{{ r.gender === 'f' ? 'متوفاة' : 'متوفى' }}</button>
+              </div>
+              <span class="dinfo">
+                <template v-if="r.kind === 'recipient'"><b>{{ money(r.cents) }}</b><em>{{ fracText(r.share) }}</em></template>
+                <template v-else-if="r.kind === 'passes'">نصيبه {{ fracText(r.share) }} ← يُقسم على {{ ar(r.eligible) }} من {{ r.gender === 'f' ? 'أبنائها' : 'أبنائه' }}</template>
+                <template v-else-if="r.kind === 'none'">لا ذرية حيّة — {{ r.gender === 'f' ? 'نصيبها' : 'نصيبه' }} لإخوته</template>
+                <template v-else>لا يستحق الآن — النصيب عند {{ r.blocker }}</template>
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h3>المستحقون <small>{{ ar(dist.recipients.length) }} شخصاً</small></h3>
+          <p class="print-only inc-sub">المبلغ: {{ money(amount.cents) }} — {{ todayText }}</p>
+          <table v-if="dist.recipients.length" class="rtable">
+            <thead><tr><th class="idx">#</th><th>الاسم</th><th>النسبة</th><th>المبلغ</th></tr></thead>
+            <tbody>
+              <tr v-for="(r, i) in dist.recipients" :key="r.id">
+                <td class="idx">{{ ar(i + 1) }}</td>
+                <td><span class="rn">{{ r.title }}</span><span class="rs">{{ r.nasab }}</span></td>
+                <td class="num">{{ fracText(r.share) }}<br><span class="rs">{{ percent(r.share) }}</span></td>
+                <td class="num"><b>{{ money(r.cents) }}</b></td>
+              </tr>
+            </tbody>
+            <tfoot><tr><td></td><td>المجموع</td><td class="num">١٠٠٪</td><td class="num">{{ money(dist.total) }}</td></tr></tfoot>
+          </table>
+          <p v-else class="empty-note">لا يوجد أحد على قيد الحياة في الفرعين — حدّد الأحياء في شجرة التوزيع.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
   <div v-if="modal" class="overlay" @click.self="modal = null">
     <form v-if="modal.mode === 'add'" class="dialog" @submit.prevent="saveModal">
       <h2>إضافة أبناء</h2>
@@ -621,6 +786,17 @@ input,textarea{font:inherit;color:inherit}
    شجرة العائلة — البيانات في family.json والشعار في logo.png
    ===================================================================== */
 const DATA_FILE = 'family.json';
+// توزيع الريع: الفروع التي يُقسم عليها المبلغ بالتساوي
+const INCOME_ROOTS = ['n38', 'mmx1nnshn7pm'];   // عقيل، عيدروس
+const isDead = m => m.deceased === true || (m.deceased !== false && !!m.death);
+function applyStatus(m, dead) {
+  if (dead) m.deceased = true;
+  else if (m.death) m.deceased = false;
+  else delete m.deceased;
+}
+// كسور دقيقة بـ BigInt حتى لا تضيع هللة
+const gcd = (a, b) => { while (b) { [a, b] = [b, a % b]; } return a; };
+const fdiv = ([n, d], k) => { const nd = d * BigInt(k), g = gcd(n, nd); return [n / g, nd / g]; };
 const API = 'api/';   // يعمل عند تشغيل server.js؛ على استضافة ثابتة (GitHub Pages) يُستخدم التنزيل اليدوي
 const LOGO_FILE = 'logo.png';
 
@@ -630,6 +806,8 @@ const KEYS = {
   collapsed: 'familyTree.collapsed.v2',
   locked: 'familyTree.locked.v2',
   password: 'familyTree.editPassword',
+  amount: 'familyTree.income.amount',
+  currency: 'familyTree.income.currency',
   theme: 'familyTree.theme',
 };
 const store = {
@@ -750,6 +928,9 @@ createApp({
           if (m && !m.verified) {
             EDITABLE.forEach(f => { if (op.fields[f]) m[f] = op.fields[f]; else if (f !== 'name' && f !== 'gender') delete m[f]; });
           }
+        } else if (op.type === 'status') {
+          const m = map.get(op.id);
+          if (m) applyStatus(m, op.deceased);
         } else if (op.type === 'delete') {
           const m = map.get(op.id);
           if (m && !m.verified) {
@@ -901,7 +1082,7 @@ createApp({
         const isCol = collapsed.value.has(id);
         out.push({
           id, n, ...p, gen: genOf(id), title: titleOf(n),
-          meta: n.sub || (n.death ? 'ت ' + n.death : '') || (n.birth ? 'وُلد ' + n.birth : ''),
+          meta: n.sub || (n.death ? 'ت ' + n.death : '') || (isDead(n) ? (n.gender === 'f' ? 'متوفاة' : 'متوفى') : '') || (n.birth ? 'وُلد ' + n.birth : ''),
           kids, collapsed: isCol, hidden: isCol ? descendants(id).length : 0,
         });
       });
@@ -957,7 +1138,7 @@ createApp({
       while (cur) { ancestors.push({ id: cur.id, title: titleOf(cur), gen: genOf(cur.id) }); cur = cur.parent ? byId.value.get(cur.parent) : null; }
       const kidIds = kidsMap.value.get(n.id) || [];
       return {
-        ...n, title: titleOf(n), gen: genOf(n.id), nasab: nasabOf(n), childCount: kidIds.length,
+        ...n, title: titleOf(n), gen: genOf(n.id), nasab: nasabOf(n), childCount: kidIds.length, dead: isDead(n),
         children: kidIds.map(id => ({ id, title: titleOf(byId.value.get(id)) })),
         ancestors,
       };
@@ -1020,6 +1201,8 @@ createApp({
     function initView() {
       const root = layout.value.pos.get(rootId.value);
       if (!root) return;
+      measureVp();
+      viewReady = true;
       k.value = window.innerWidth < 640 ? 0.8 : 1;
       tx.value = vpSize.value.w / 2 - root.x * k.value;
       ty.value = 24 - (root.y - 20) * k.value;
@@ -1056,13 +1239,14 @@ createApp({
     }
     function goTo(id) {
       if (!id || !byId.value.has(id)) return;
+      if (view.value !== 'tree') { view.value = 'tree'; history.replaceState(null, '', '#tree'); }
       expandTo(id);
       selectedId.value = id;
       panelOpen.value = true;
       query.value = '';
       searchFocus.value = false;
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-      nextTick(() => centerOn(id, Math.max(k.value, 0.8)));
+      nextTick(() => { measureVp(); centerOn(id, Math.max(k.value, 0.8)); });
     }
     function closePanel() { panelOpen.value = false; selectedId.value = null; }
     function showOverview() {
@@ -1191,6 +1375,153 @@ createApp({
     }
 
     // ---------- add / edit / delete ----------
+    // ---------- الصفحات ----------
+    const view = ref(location.hash === '#income' ? 'income' : 'tree');
+    let viewReady = false;
+    function measureVp() {
+      const vp = viewport.value;
+      if (vp && vp.clientWidth) vpSize.value = { w: vp.clientWidth, h: vp.clientHeight };
+    }
+    function onHash() { view.value = location.hash === '#income' ? 'income' : 'tree'; }
+    watch(view, v => {
+      if (v === 'tree') nextTick(() => { measureVp(); if (!viewReady && loaded.value) initView(); });
+      menuOpen.value = false;
+    });
+
+    // ---------- الحالة: حي / متوفى ----------
+    function setStatus(id, dead) {
+      const n = byId.value.get(id);
+      if (!n || isDead(n) === dead) return;
+      ops.value = [...ops.value, { type: 'status', id, deceased: dead }];
+      if (server.value.available) flush();
+    }
+
+    // ---------- توزيع الريع ----------
+    const incomeAmount = ref(store.get(KEYS.amount) || '');
+    const incomeCurrency = ref(store.get(KEYS.currency) || 'ريال');
+    watch(incomeAmount, v => store.set(KEYS.amount, v));
+    watch(incomeCurrency, v => store.set(KEYS.currency, v));
+    const amount = computed(() => {
+      const t = String(incomeAmount.value || '')
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/٫/g, '.').replace(/[,،٬\s]/g, '');
+      if (!t) return { cents: 0n, error: '' };
+      if (!/^\d+(\.\d{0,2})?$/.test(t) || t.length > 15) return { cents: 0n, error: 'أدخل مبلغاً صحيحاً بالأرقام (حتى منزلتين عشريتين)' };
+      const [i, f = ''] = t.split('.');
+      return { cents: BigInt(i) * 100n + BigInt((f + '00').slice(0, 2)), error: '' };
+    });
+    const dist = computed(() => {
+      const map = byId.value, kids = id => kidsMap.value.get(id) || [];
+      const living = new Map();
+      const hasLiving = id => {
+        if (living.has(id)) return living.get(id);
+        const v = !isDead(map.get(id)) || kids(id).some(hasLiving);
+        living.set(id, v);
+        return v;
+      };
+      const nodes = new Map(), recipients = [];
+      const roots = INCOME_ROOTS.filter(id => map.has(id));
+      const mark = (id, kind, blocker) => {
+        nodes.set(id, { kind, share: null, blocker });
+        kids(id).forEach(c => mark(c, kind === 'none' ? 'none' : 'waiting', blocker));
+      };
+      const walk = (id, share, root) => {
+        const m = map.get(id);
+        if (!hasLiving(id)) { mark(id, 'none'); return; }
+        if (!isDead(m)) {
+          nodes.set(id, { kind: 'recipient', share });
+          recipients.push({ id, share, root });
+          kids(id).forEach(c => mark(c, 'waiting', titleOf(m)));
+          return;
+        }
+        const elig = kids(id).filter(hasLiving);
+        nodes.set(id, { kind: 'passes', share, eligible: elig.length });
+        const each = fdiv(share, elig.length);
+        kids(id).forEach(c => (elig.includes(c) ? walk(c, each, root) : mark(c, 'none')));
+      };
+      const liveRoots = roots.filter(hasLiving);
+      roots.forEach(r => (liveRoots.includes(r) ? walk(r, fdiv([1n, 1n], liveRoots.length), r) : mark(r, 'none')));
+
+      // تقسيم المبلغ بالهللات على مستوى كل قسمة: كل فرع ومجموعة إخوة يساوي مجموعها نصيبها تماماً،
+      // والهللة الزائدة (إن وُجدت) تُعطى للأكبر ترتيباً
+      const centsOf = new Map();
+      const split = (cents, ids) => {
+        const n = BigInt(ids.length), q = cents / n, r = cents % n;
+        ids.forEach((id, i) => allot(id, q + (BigInt(i) < r ? 1n : 0n)));
+      };
+      const allot = (id, cents) => {
+        const info = nodes.get(id);
+        if (info.kind === 'recipient') { centsOf.set(id, cents); return; }
+        split(cents, kids(id).filter(c => nodes.get(c).kind === 'recipient' || nodes.get(c).kind === 'passes'));
+      };
+      const C = amount.value.cents;
+      if (liveRoots.length) split(C, liveRoots);
+      recipients.forEach(r => { r.cents = centsOf.get(r.id) || 0n; });
+      recipients.forEach(r => {
+        const m = map.get(r.id);
+        r.title = titleOf(m);
+        r.nasab = m.parent ? (m.gender === 'f' ? 'بنت ' : 'بن ') + chainFrom(m.parent, 3) : '';
+        nodes.get(r.id).cents = r.cents;
+      });
+      const branches = roots.map(id => {
+        const rs = recipients.filter(r => r.root === id);
+        return { id, title: titleOf(map.get(id)), count: rs.length, cents: rs.reduce((a, r) => a + r.cents, 0n) };
+      });
+      return {
+        roots, nodes, recipients, branches, total: C,
+        rootNames: roots.map(id => titleOf(map.get(id))).join(' و'),
+      };
+    });
+    const distToggled = ref(new Set());
+    const distRows = computed(() => {
+      const out = [], D = dist.value, kids = id => kidsMap.value.get(id) || [];
+      const add = (id, depth) => {
+        const m = byId.value.get(id), info = D.nodes.get(id) || { kind: 'none' };
+        const n = kids(id).length;
+        const defClosed = n > 0 && info.kind !== 'passes';
+        const closed = defClosed !== distToggled.value.has(id);
+        out.push({ id, depth, title: titleOf(m), gender: m.gender, dead: isDead(m), kids: n, closed, ...info });
+        if (!closed) kids(id).forEach(c => add(c, depth + 1));
+      };
+      D.roots.forEach(r => add(r, 0));
+      return out;
+    });
+    function toggleDist(r) {
+      const s = new Set(distToggled.value);
+      if (s.has(r.id)) s.delete(r.id); else s.add(r.id);
+      distToggled.value = s;
+    }
+    const moneyFmt = new Intl.NumberFormat('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = c => moneyFmt.format(Number(c) / 100) + ' ' + incomeCurrency.value;
+    const fracText = f => (f ? (f[0] === f[1] ? 'الكل' : ar(f[0]) + '/' + ar(f[1])) : '');
+    const percent = f => (f ? new Intl.NumberFormat('ar-SA', { maximumFractionDigits: 3 }).format(Number((f[0] * 10000000n) / f[1]) / 100000) + '٪' : '');
+    const todayText = new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { year: 'numeric', month: 'long', day: 'numeric' })
+      + ' — ' + new Date().toLocaleDateString('ar-SA-u-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' });
+    function exportCsv() {
+      const D = dist.value;
+      const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const lines = [
+        ['توزيع الريع', meta.value.title || ''].map(esc).join(','),
+        ['المبلغ', (Number(D.total) / 100).toFixed(2), incomeCurrency.value].map(esc).join(','),
+        ['التاريخ', todayText].map(esc).join(','),
+        '',
+        ['#', 'الاسم', 'النسب', 'الفرع', 'النسبة', 'النسبة المئوية', 'المبلغ'].map(esc).join(','),
+        ...D.recipients.map((r, i) => [
+          i + 1, r.title, r.nasab, titleOf(byId.value.get(r.root)), fracText(r.share),
+          (Number((r.share[0] * 10000000n) / r.share[1]) / 100000).toFixed(5), (Number(r.cents) / 100).toFixed(2),
+        ].map(esc).join(',')),
+        ['', 'المجموع', '', '', '', '100', (Number(D.total) / 100).toFixed(2)].map(esc).join(','),
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'income-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function printIncome() { window.print(); }
+
     const MAX_ROWS = 30;
     let rowKey = 0;
     const newRow = (name = '', gender = 'm') => ({ key: ++rowKey, name, gender });
@@ -1334,7 +1665,7 @@ createApp({
       const first = !loaded.value;
       loaded.value = true;
       loadError.value = '';
-      if (first) nextTick(initView);
+      if (first && view.value === 'tree') nextTick(initView);
       if (source) notify(source);
     }
     async function load() {
@@ -1517,6 +1848,7 @@ createApp({
       window.addEventListener('keydown', onKey);
       window.addEventListener('beforeunload', onBeforeUnload);
       document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('hashchange', onHash);
       document.addEventListener('click', onDocClick);
       load();
     });
@@ -1528,6 +1860,7 @@ createApp({
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('hashchange', onHash);
       document.removeEventListener('click', onDocClick);
     });
 
@@ -1541,6 +1874,7 @@ createApp({
       MAX_ROWS, validRows, addRow, removeRow, onRowEnter, onRowBackspace, onRowPaste, rowWarning,
       openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
       server, syncing, syncError, login, hasPassword, flush, askPassword, submitLogin, logout, saveLayout,
+      view, setStatus, incomeAmount, incomeCurrency, amount, dist, distRows, toggleDist, money, fracText, percent, todayText, exportCsv, printIncome,
     };
   },
 }).mount('#app');

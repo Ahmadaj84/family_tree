@@ -129,6 +129,18 @@ function applyOp(data, op) {
       if (addedAt) m.addedAt = addedAt;
       return { changed: true, id: m.id, summary: ['edit', f.name] };
     }
+    case 'status': {
+      // حي / متوفى — مسموح لكل الأفراد بمن فيهم الموثّقون
+      const m = byId.get(str(op.id, 40));
+      if (!m) throw new HttpError(404, 'الفرد غير موجود');
+      const dead = op.deceased === true;
+      const before = JSON.stringify(m);
+      if (dead) m.deceased = true;
+      else if (m.death) m.deceased = false;
+      else delete m.deceased;
+      if (JSON.stringify(m) === before) return { changed: false, id: m.id };
+      return { changed: true, id: m.id, summary: ['status', m.name + (dead ? (m.gender === 'f' ? ' متوفاة' : ' متوفى') : (m.gender === 'f' ? ' حية' : ' حي'))] };
+    }
     case 'delete': {
       const id = str(op.id, 40);
       const m = byId.get(id);
@@ -165,12 +177,13 @@ function applyOp(data, op) {
 }
 
 function commitMessage(results) {
-  const groups = { add: [], edit: [], delete: [], layout: [] };
+  const groups = { add: [], edit: [], status: [], delete: [], layout: [] };
   results.forEach(r => { if (r.changed && r.summary) groups[r.summary[0]].push(r.summary[1]); });
   const list = names => names.slice(0, 6).join('، ') + (names.length > 6 ? ` و${names.length - 6} آخرين` : '');
   const parts = [];
   if (groups.add.length) parts.push('إضافة ' + list(groups.add));
   if (groups.edit.length) parts.push('تعديل ' + list(groups.edit));
+  if (groups.status.length) parts.push('الحالة: ' + list(groups.status));
   if (groups.delete.length) parts.push('حذف ' + list(groups.delete));
   if (groups.layout.length) parts.push('ترتيب البطاقات');
   // [skip render] يمنع Render من إعادة نشر الموقع عند كل حفظ
