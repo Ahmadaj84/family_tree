@@ -363,7 +363,11 @@ input,textarea{font:inherit;color:inherit}
   .brand{min-width:0}
   .brand-text h1{font-size:17px;white-space:normal;line-height:1.35}
   .brand-text p{font-size:11.5px}
-  .tabs{order:3}
+  .topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand brand actions" "tabs search search";align-items:center}
+  .brand{grid-area:brand}
+  .actions{grid-area:actions}
+  .tabs{grid-area:tabs}
+  .search{grid-area:search;margin:0}
   .search{order:4;flex-basis:100%;max-width:none}
   .tabs a{padding:6px 12px}
   .inc-wrap{padding:16px 12px 40px}
@@ -864,7 +868,6 @@ const LOGO_FILE = 'logo.png';
 const KEYS = {
   ops: 'familyTree.ops.v2',            // تغييرات لم تُحفظ في family.json بعد
   offsets: 'familyTree.offsets.v2',    // مواضع البطاقات بعد تحريكها
-  collapsed: 'familyTree.collapsed.v2',
   locked: 'familyTree.locked.v2',
   password: 'familyTree.editPassword',
   amount: 'familyTree.income.amount',
@@ -931,6 +934,8 @@ const GAP_X = 30, ROW_H = 138, PAD = 70, MIN_K = 0.1, MAX_K = 2.5;
 // الترتيب الافتراضي: سلسلة النسب من علي زين العابدين إلى علوي تُرتَّب في صندوق
 // على شكل صفوف متعرّجة (كما في المشجرة الأصلية)
 const BOX_START = 'n4', BOX_END = 'n37', BOX_COLS = 6, BOX_GAP = 46;
+// الفروع المطوية عند فتح الصفحة (فرع عقيل)
+const DEFAULT_COLLAPSED = ['n38'];
 const MINI_W = 120, MINI_H = 190;
 
 const { createApp, ref, computed, watch, onMounted, onBeforeUnmount, nextTick } = Vue;
@@ -950,7 +955,7 @@ createApp({
     const hasPassword = computed(() => !!password.value);
     const ops = ref(store.json(KEYS.ops, []));
     const offsets = ref(store.json(KEYS.offsets, null));       // null = استخدم ترتيب الملف
-    const collapsed = ref(new Set(store.json(KEYS.collapsed, [])));
+    const collapsed = ref(new Set(DEFAULT_COLLAPSED));          // تبدأ الصفحة دائماً بالعرض الافتراضي
     const locked = ref(store.get(KEYS.locked) === '1');
     const selectedId = ref(null);
     const panelOpen = ref(window.innerWidth >= 900);
@@ -970,7 +975,6 @@ createApp({
     const vpSize = ref({ w: 800, h: 600 });
 
     watch(ops, v => store.set(KEYS.ops, JSON.stringify(v)), { deep: true });
-    watch(collapsed, v => store.set(KEYS.collapsed, JSON.stringify([...v])));
 
     const meta = computed(() => (fileData.value && fileData.value.meta) || { title: 'شجرة العائلة', subtitle: '' });
     const rootId = computed(() => (fileData.value && fileData.value.meta && fileData.value.meta.rootId) || 'n1');
@@ -1344,14 +1348,18 @@ createApp({
       viewReady = true;
       k.value = window.innerWidth < 640 ? 0.8 : 1;
       let cx = root.x;
-      // على الشاشات الواسعة: نُظهر أعلى الشجرة وصندوق السلسلة كاملَين في المنتصف
-      const L = layout.value, boxIds = [...L.inBox];
-      if (vpSize.value.w >= 700 && boxIds.length) {
-        const bottom = Math.max(...boxIds.map(id => L.pos.get(id).y));
-        const xs = [...L.pos.values()].filter(p => p.y <= bottom);      // الصندوق وما فوقه
-        const minX = Math.min(...xs.map(p => p.x - p.w / 2)), maxX = Math.max(...xs.map(p => p.x + p.w / 2));
-        k.value = clamp((vpSize.value.w - 80) / (maxX - minX), 0.5, 1);
-        cx = (minX + maxX) / 2;
+      const L = layout.value, boxIds = [...L.inBox], start = L.pos.get(BOX_START);
+      if (boxIds.length && start) {
+        // أعلى الشجرة (ما قبل علي زين العابدين) في منتصف الشاشة
+        const top = [...L.pos.values()].filter(p => p.y < start.y);
+        cx = (Math.min(...top.map(p => p.x - p.w / 2)) + Math.max(...top.map(p => p.x + p.w / 2))) / 2;
+        // على الشاشات الواسعة: تصغير يكفي لإظهار الصندوق على جانبي المنتصف
+        if (vpSize.value.w >= 700) {
+          const bottom = Math.max(...boxIds.map(id => L.pos.get(id).y));
+          const xs = [...L.pos.values()].filter(p => p.y <= bottom);
+          const half = Math.max(...xs.map(p => Math.max(cx - (p.x - p.w / 2), p.x + p.w / 2 - cx)));
+          k.value = clamp((vpSize.value.w - 60) / (2 * half), 0.5, 1);
+        }
       }
       tx.value = vpSize.value.w / 2 - cx * k.value;
       ty.value = 24 - (root.y - 20) * k.value;
