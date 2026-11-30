@@ -43,7 +43,7 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY =
 const DATA_FILE = path.resolve(ROOT, process.env.DATA_FILE || 'family.json');
 const BACKUP_DIR = path.resolve(ROOT, process.env.BACKUP_DIR || 'backups');
 const BACKUP_KEEP = Number(process.env.BACKUP_KEEP) || 50;
-const MAX_BODY = 256 * 1024;
+const MAX_BODY = 8 * 1024 * 1024;   // يتسع لعدة صور مصغّرة في طلب واحد
 
 const GH = process.env.GITHUB_TOKEN ? {
   token: process.env.GITHUB_TOKEN.trim(),
@@ -147,6 +147,16 @@ function applyOp(data, op) {
       if (addedAt) m.addedAt = addedAt;
       return { changed: true, id: m.id, summary: ['edit', f.name] };
     }
+    case 'photo': {
+      // صورة مصغّرة مضمّنة (data URL)، أو نص فارغ لإزالتها
+      const m = byId.get(str(op.id, 40));
+      if (!m) throw new HttpError(404, 'الفرد غير موجود');
+      const photo = typeof op.photo === 'string' ? op.photo : '';
+      if (photo && (photo.length > 400000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))) throw new HttpError(400, 'صورة غير صالحة');
+      if ((m.photo || '') === photo) return { changed: false, id: m.id };
+      if (photo) m.photo = photo; else delete m.photo;
+      return { changed: true, id: m.id, summary: ['photo', m.name] };
+    }
     case 'status': {
       // حي / متوفى — مسموح لكل الأفراد بمن فيهم الموثّقون
       const m = byId.get(str(op.id, 40));
@@ -196,13 +206,14 @@ function applyOp(data, op) {
 }
 
 function commitMessage(results) {
-  const groups = { add: [], edit: [], status: [], delete: [], layout: [] };
+  const groups = { add: [], edit: [], status: [], photo: [], delete: [], layout: [] };
   results.forEach(r => { if (r.changed && r.summary) groups[r.summary[0]].push(r.summary[1]); });
   const list = names => names.slice(0, 6).join('، ') + (names.length > 6 ? ` و${names.length - 6} آخرين` : '');
   const parts = [];
   if (groups.add.length) parts.push('إضافة ' + list(groups.add));
   if (groups.edit.length) parts.push('تعديل ' + list(groups.edit));
   if (groups.status.length) parts.push('الحالة: ' + list(groups.status));
+  if (groups.photo.length) parts.push('صورة ' + list(groups.photo));
   if (groups.delete.length) parts.push('حذف ' + list(groups.delete));
   if (groups.layout.length) parts.push('ترتيب البطاقات');
   // [skip render] يمنع Render من إعادة نشر الموقع عند كل حفظ
