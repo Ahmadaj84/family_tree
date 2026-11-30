@@ -1,0 +1,31 @@
+# إعداد النشر على Render (Blueprint)
+# Render → New → Blueprint → اختر هذا المستودع، ثم أدخل GITHUB_TOKEN و EDIT_PASSWORD
+services:
+  - type: web
+    name: family-tree
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/status
+    autoDeploy: true
+    # حفظ الأعضاء يعدّل family.json فقط، فلا داعي لإعادة النشر عند تغيّره
+    buildFilter:
+      ignoredPaths:
+        - family.json
+        - README.md
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GITHUB_REPO
+        value: Ahmadaj84/family_tree
+      - key: GITHUB_BRANCH
+        value: main
+      - key: GITHUB_PATH
+        value: family.json
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: EDIT_PASSWORD
+        sync: false
