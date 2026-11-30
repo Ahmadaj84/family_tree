@@ -602,7 +602,7 @@ input,textarea{font:inherit;color:inherit}
           </template>
 
           <button class="node-add" title="إضافة أبناء" aria-label="إضافة أبناء" @pointerdown.stop @click.stop="openAdd(p.id)">+</button>
-          <button v-if="p.kids" class="node-toggle" :class="{ closed: p.collapsed }" :title="p.collapsed ? 'إظهار الفرع' : 'طي الفرع'"
+          <button v-if="p.kids && !p.inBox" class="node-toggle" :class="{ closed: p.collapsed }" :title="p.collapsed ? 'إظهار الفرع' : 'طي الفرع'"
                   @pointerdown.stop @click.stop="toggleCollapse(p.id)">{{ p.collapsed ? '+' + ar(p.hidden) : '−' }}</button>
         </div>
       </div>
@@ -928,6 +928,9 @@ const sameMember = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const SIZES = { node: [176, 78], couple: [350, 84], prophet: [250, 94] };
 const sizeOf = n => n.special === 'prophet' ? SIZES.prophet : n.spouse ? SIZES.couple : SIZES.node;
 const GAP_X = 30, ROW_H = 138, PAD = 70, MIN_K = 0.1, MAX_K = 2.5;
+// الترتيب الافتراضي: سلسلة النسب من علي زين العابدين إلى علوي تُرتَّب في صندوق
+// على شكل صفوف متعرّجة (كما في المشجرة الأصلية)
+const BOX_START = 'n4', BOX_END = 'n37', BOX_COLS = 6, BOX_GAP = 46;
 const MINI_W = 120, MINI_H = 190;
 
 const { createApp, ref, computed, watch, onMounted, onBeforeUnmount, nextTick } = Vue;
@@ -1086,38 +1089,73 @@ createApp({
 
     // ---------- layout: ترتيب تلقائي + إزاحات التحريك ----------
     const layout = computed(() => {
-      const empty = { pos: new Map(), vis: () => [], x0: 0, y0: 0, x1: 1, y1: 1 };
+      const empty = { pos: new Map(), vis: () => [], side: new Set(), inBox: new Set(), x0: 0, y0: 0, x1: 1, y1: 1 };
       const map = byId.value, root = rootId.value;
       if (!map.has(root)) return empty;
       const col = collapsed.value;
       const vis = id => col.has(id) ? [] : (kidsMap.value.get(id) || []);
+      // سلسلة الصندوق: من BOX_START ما دام لكل فرد ابن ظاهر واحد، حتى BOX_END
+      const box = [];
+      if (map.has(BOX_START)) {
+        let cur = BOX_START;
+        box.push(cur);
+        while (cur !== BOX_END) {
+          const ks = vis(cur);
+          if (ks.length !== 1) break;
+          cur = ks[0];
+          box.push(cur);
+        }
+      }
+      const useBox = box.length >= 3;
+      const boxCols = Math.min(BOX_COLS, box.length), boxRows = Math.ceil(box.length / boxCols);
+      const cellW = SIZES.node[0], boxW = boxCols * cellW + (boxCols - 1) * BOX_GAP;
+      const boxTail = useBox ? box[box.length - 1] : null;
+      const side = new Set(), inBox = new Set(useBox ? box.slice(0, -1) : []);
+
       const widths = new Map();
+      const kidsWidth = ks => ks.reduce((s, c, i) => s + widths.get(c) + (i ? GAP_X : 0), 0);
       const measure = id => {
-        const ks = vis(id);
-        let cw = 0;
-        ks.forEach((c, i) => { cw += measure(c) + (i ? GAP_X : 0); });
-        const W = Math.max(sizeOf(map.get(id))[0], cw);
+        const isBox = useBox && id === BOX_START;
+        const ks = isBox ? vis(boxTail) : vis(id);
+        ks.forEach(measure);
+        // الصندوق يحجز عرضه فقط، وذرية آخره تتوسّط تحته (فتبقى أعلى الشجرة متقاربة)
+        const W = isBox ? boxW : Math.max(sizeOf(map.get(id))[0], kidsWidth(ks));
         widths.set(id, W);
         return W;
       };
       measure(root);
       const pos = new Map();
-      const place = (id, left, depth) => {
+      // يضع الأبناء متجاورين (الأول على اليمين) في المساحة W ويعيد مراكزهم
+      const placeKids = (ks, left, W, y) => {
+        let right = left + W / 2 + kidsWidth(ks) / 2;
+        return ks.map(c => { const cw = widths.get(c), cx = place(c, right - cw, y); right -= cw + GAP_X; return cx; });
+      };
+      const place = (id, left, y) => {
+        const W = widths.get(id);
+        if (useBox && id === BOX_START) {
+          const bl = left + (W - boxW) / 2;
+          box.forEach((cid, i) => {
+            const r = Math.floor(i / boxCols), c = i % boxCols;
+            const xi = r % 2 === 0 ? boxCols - 1 - c : c;        // صف من اليمين، والذي يليه من اليسار
+            const [w, h] = sizeOf(map.get(cid));
+            pos.set(cid, { x: bl + xi * (cellW + BOX_GAP) + cellW / 2, y: y + r * ROW_H, w, h });
+            if (c > 0) side.add(cid);
+          });
+          const ks = vis(boxTail);
+          if (ks.length) placeKids(ks, left, W, y + boxRows * ROW_H);
+          return pos.get(BOX_START).x;                          // الأب يقف فوق أول الصندوق
+        }
         const [w, h] = sizeOf(map.get(id));
-        const W = widths.get(id), ks = vis(id), y = PAD + depth * ROW_H;
-        let x;
+        const ks = vis(id);
+        let x = left + W / 2;
         if (ks.length) {
-          const cw = ks.reduce((s, c, i) => s + widths.get(c) + (i ? GAP_X : 0), 0);
-          let right = left + W / 2 + cw / 2;      // الابن الأول على اليمين
-          const centers = ks.map(c => { const cwid = widths.get(c); const cx = place(c, right - cwid, depth + 1); right -= cwid + GAP_X; return cx; });
+          const centers = placeKids(ks, left, W, y + ROW_H);
           x = (centers[0] + centers[centers.length - 1]) / 2;
-        } else {
-          x = left + W / 2;
         }
         pos.set(id, { x, y, w, h });
         return x;
       };
-      place(root, PAD, 0);
+      place(root, PAD, PAD);
       // تحريك البطاقة يحرّك فرعها كاملاً
       const off = effOffsets.value;
       const shift = (id, ax, ay) => {
@@ -1128,7 +1166,7 @@ createApp({
       shift(root, 0, 0);
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       pos.forEach(p => { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + p.h); });
-      return { pos, vis, x0: x0 - PAD, y0: y0 - PAD, x1: x1 + PAD, y1: y1 + PAD };
+      return { pos, vis, side, inBox, x0: x0 - PAD, y0: y0 - PAD, x1: x1 + PAD, y1: y1 + PAD };
     });
 
     const lineageSet = computed(() => {
@@ -1147,7 +1185,7 @@ createApp({
         out.push({
           id, n, ...p, gen: genOf(id), title: titleOf(n),
           meta: n.sub || (n.death ? 'ت ' + n.death : '') || (isDead(n) ? (n.gender === 'f' ? 'متوفاة' : 'متوفى') : '') || (n.birth ? 'وُلد ' + n.birth : ''),
-          kids, collapsed: isCol, hidden: isCol ? descendants(id).length : 0,
+          kids, collapsed: isCol, hidden: isCol ? descendants(id).length : 0, inBox: layout.value.inBox.has(id),
         });
       });
       return out;
@@ -1186,6 +1224,13 @@ createApp({
       L.pos.forEach((p, id) => {
         L.vis(id).forEach(cid => {
           const c = L.pos.get(cid);
+          if (L.side.has(cid)) {
+            // داخل الصندوق: خط أفقي من جانب البطاقة إلى جانب التي تليها
+            const dir = c.x < p.x ? -1 : 1;
+            const sx = p.x + dir * p.w / 2, sy = p.y + p.h / 2, ex = c.x - dir * c.w / 2, ey = c.y + c.h / 2, mx = (sx + ex) / 2;
+            out.push({ id: id + '>' + cid, d: `M${sx},${sy}C${mx},${sy} ${mx},${ey} ${ex},${ey}`, lineage: lineageSet.value.has(cid) });
+            return;
+          }
           const x1 = p.x, y1 = p.y + p.h, x2 = c.x, y2 = c.y;
           let d;
           if (y2 - y1 < 24) {
@@ -1298,7 +1343,17 @@ createApp({
       measureVp();
       viewReady = true;
       k.value = window.innerWidth < 640 ? 0.8 : 1;
-      tx.value = vpSize.value.w / 2 - root.x * k.value;
+      let cx = root.x;
+      // على الشاشات الواسعة: نُظهر أعلى الشجرة وصندوق السلسلة كاملَين في المنتصف
+      const L = layout.value, boxIds = [...L.inBox];
+      if (vpSize.value.w >= 700 && boxIds.length) {
+        const bottom = Math.max(...boxIds.map(id => L.pos.get(id).y));
+        const xs = [...L.pos.values()].filter(p => p.y <= bottom);      // الصندوق وما فوقه
+        const minX = Math.min(...xs.map(p => p.x - p.w / 2)), maxX = Math.max(...xs.map(p => p.x + p.w / 2));
+        k.value = clamp((vpSize.value.w - 80) / (maxX - minX), 0.5, 1);
+        cx = (minX + maxX) / 2;
+      }
+      tx.value = vpSize.value.w / 2 - cx * k.value;
       ty.value = 24 - (root.y - 20) * k.value;
     }
 
