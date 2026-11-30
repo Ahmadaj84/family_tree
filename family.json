@@ -6,8 +6,8 @@
     "reference": "مُثبت في الجزء (١١) صفحة (١٩٥) من مشجرة النسب، بتاريخ ١٤٤٤/١٢/١٤هـ الموافق ٢/٧/٢٠٢٣م.",
     "rootId": "n1"
   },
-  "updatedAt": "2026-11-29T11:23:20.182Z",
-  "layout": {"mmx1p8m9btom":[116,-7]},
+  "updatedAt": "2026-11-30T07:50:13.449Z",
+  "layout": {"mmx1p8m9btom":[116,-7],"mmx2ypnfc1x5":[-39,1],"mmx1oe266h0j":[10,8],"mmx1qv5dsfch":[-4,4]},
   "members": [
     {"id":"n1","parent":null,"name":"محمد","gender":"m","death":"١١هـ بالمدينة المنورة","honor":"ﷺ","display":"سيدنا محمد رسول الله","nasabName":"سيدنا محمد رسول الله ﷺ","special":"prophet","verified":true},
     {"id":"n2","parent":"n1","name":"فاطمة الزهراء","gender":"f","death":"١١هـ بالمدينة","honor":"رضي الله عنها","spouse":{"name":"علي بن أبي طالب","honor":"رضي الله عنه","death":"٤٠هـ بالكوفة"},"verified":true},
@@ -165,6 +165,23 @@
     {"id":"mmx1qxsj9fz3","parent":"mmx1qx9swlou","name":"عصام","gender":"m","addedAt":"2026-11-29"},
     {"id":"mmx1qy3lh6qc","parent":"mmx1oiq7xszc","name":"فاطمة","gender":"f","addedAt":"2026-11-29"},
     {"id":"mmx1qyedwbcg","parent":"mmx1oijg1que","name":"طلال","gender":"m","addedAt":"2026-11-29"},
-    {"id":"mmx1qyijtd4p","parent":"mmx1oijg1que","name":"ياسر","gender":"m","addedAt":"2026-11-29"}
+    {"id":"mmx1qyijtd4p","parent":"mmx1oijg1que","name":"ياسر","gender":"m","addedAt":"2026-11-29"},
+    {"id":"mmx2v9xn20of","parent":"mmx1oi8kg3hh","name":"علوي","gender":"m","addedAt":"2026-11-30"},
+    {"id":"mmx2ypnfc0fe","parent":"mmx1oe266h0j","name":"خديجة","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ypnfc1x5","parent":"mmx1oe266h0j","name":"عائشة","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ytif806x","parent":"n38","name":"عواطف","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ytif81eo","parent":"n38","name":"عفاف","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2yv2yr0ge","parent":"mmx1nnshn7pm","name":"خديجة","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2yv2yr11d","parent":"mmx1nnshn7pm","name":"علي","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2yvprm082","parent":"mmx1nnshn7pm","name":"علوي","gender":"m","addedAt":"2026-11-30"},
+    {"id":"mmx2yvprm14f","parent":"mmx1nnshn7pm","name":"منى","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw10y6","parent":"mmx2yv2yr11d","name":"نوال","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw115t","parent":"mmx2yv2yr11d","name":"دولت","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw123b","parent":"mmx2yv2yr11d","name":"وهيب","gender":"m","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw13ag","parent":"mmx2yv2yr11d","name":"تهاني","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw145u","parent":"mmx2yv2yr11d","name":"انتصار","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw15xu","parent":"mmx2yv2yr11d","name":"نشأت","gender":"m","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw16cj","parent":"mmx2yv2yr11d","name":"طلعت","gender":"m","addedAt":"2026-11-30"},
+    {"id":"mmx2ywxw17t6","parent":"mmx2yv2yr11d","name":"عيدروس","gender":"m","addedAt":"2026-11-30"}
   ]
 }
