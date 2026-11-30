@@ -81,6 +81,8 @@ function cleanFields(src) {
   if (birth) f.birth = birth;
   if (death) f.death = death;
   if (note) f.note = note;
+  const mother = str(src.mother, 40);
+  if (mother) f.mother = mother;
   return f;
 }
 
@@ -103,6 +105,20 @@ function parseData(text) {
 function applyOp(data, op) {
   const members = data.members;
   const byId = new Map(members.map(m => [m.id, m]));
+  // الأم يجب أن تكون امرأة من العائلة، وليست الشخص نفسه أو من ذريته
+  const checkMother = (f, selfId) => {
+    if (!f.mother) return;
+    const mo = byId.get(f.mother);
+    if (!mo || mo.gender !== 'f') throw new HttpError(400, 'الأم المختارة غير موجودة في الشجرة');
+    if (!selfId) return;
+    const below = new Set([selfId]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const x of members) if (!below.has(x.id) && ((x.parent && below.has(x.parent)) || (x.mother && below.has(x.mother)))) { below.add(x.id); grew = true; }
+    }
+    if (below.has(f.mother)) throw new HttpError(400, 'لا يمكن أن تكون الأم من ذرية الشخص نفسه');
+  };
   switch (op && op.type) {
     case 'add': {
       const src = op.member || {};
@@ -113,6 +129,7 @@ function applyOp(data, op) {
       if (!byId.has(parent)) throw new HttpError(409, 'الأب غير موجود في الشجرة');
       const f = cleanFields(src);
       if (!f.name) throw new HttpError(400, 'الاسم مطلوب');
+      checkMother(f, null);
       members.push({ id, parent, ...f, addedAt: new Date().toISOString().slice(0, 10) });
       return { changed: true, id, summary: ['add', f.name] };
     }
@@ -122,7 +139,8 @@ function applyOp(data, op) {
       if (m.verified) throw new HttpError(403, 'لا يمكن تعديل فرد موثّق في المشجرة');
       const f = cleanFields(op.fields || {});
       if (!f.name) throw new HttpError(400, 'الاسم مطلوب');
-      ['laqab', 'birth', 'death', 'note'].forEach(k => { delete m[k]; });
+      checkMother(f, m.id);
+      ['laqab', 'birth', 'death', 'note', 'mother'].forEach(k => { delete m[k]; });
       const addedAt = m.addedAt;                 // نحافظ على ترتيب الحقول
       delete m.addedAt;
       Object.assign(m, f);
@@ -156,6 +174,7 @@ function applyOp(data, op) {
         }
       }
       data.members = members.filter(x => !gone.has(x.id));
+      data.members.forEach(x => { if (x.mother && gone.has(x.mother)) delete x.mother; });
       if (data.layout) gone.forEach(g => { delete data.layout[g]; });
       return { changed: true, id, removed: gone.size, summary: ['delete', m.name] };
     }

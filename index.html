@@ -97,6 +97,7 @@ input,textarea{font:inherit;color:inherit}
 .edges{position:absolute;top:0;left:0;overflow:visible;pointer-events:none}
 .edges path{fill:none;stroke:var(--line);stroke-width:1.7}
 .edges path.lineage{stroke:var(--lineage);stroke-width:3}
+.edges path.mother-link{stroke:var(--green-2);stroke-width:2.4;stroke-dasharray:7 6}
 
 /* ---------- nodes ---------- */
 .node{position:absolute;direction:rtl;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
@@ -266,6 +267,21 @@ input,textarea{font:inherit;color:inherit}
 .load-error h2{margin:0 0 8px;font-family:var(--font-name);font-size:24px}
 .load-error p{margin:0 0 10px;line-height:1.8}
 .load-error .muted{color:var(--muted);font-size:14px}
+
+/* ---------- mother link ---------- */
+.p-mother{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+.p-mother button{background:none;border:0;padding:0;font-family:var(--font-name);font-size:18px;font-weight:700;color:var(--green);cursor:pointer}
+.p-mother button:hover{text-decoration:underline}
+.mother-field{position:relative}
+.mother-field small{font-weight:400;color:var(--muted)}
+.mother-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--green-2);background:var(--green-soft);border-radius:10px;padding:6px 10px}
+.mother-chip b{font-family:var(--font-name);font-size:18px}
+.mother-chip span{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mother-chip button{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);padding:0 4px}
+.mother-chip button:hover{color:var(--danger)}
+.mother-field .results{z-index:5}
+.via{display:inline-block;font-size:11px;font-weight:500;color:var(--green);border:1px solid var(--green-2);border-radius:6px;padding:0 5px;margin-inline-start:6px;vertical-align:middle;font-family:var(--font-ui)}
+.also{display:block;color:var(--green)}
 
 /* ---------- tabs ---------- */
 .tabs{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
@@ -440,6 +456,7 @@ input,textarea{font:inherit;color:inherit}
       <template v-if="sel">
         <span class="p-gen">الجيل {{ ar(sel.gen) }}</span>
         <h2>{{ sel.title }} <small v-if="sel.honor">{{ sel.honor }}</small></h2>
+        <p v-if="sel.motherTitle" class="p-mother">{{ sel.gender === 'f' ? 'والدتها' : 'والدته' }}: <button @click="goTo(sel.mother)">{{ sel.motherTitle }}</button></p>
         <p v-if="sel.spouse" class="p-spouse">وزوجها <b>{{ sel.spouse.name }}</b> <small>{{ sel.spouse.honor }}</small> — ت {{ sel.spouse.death }}</p>
         <div class="chips">
           <span v-if="sel.sub" class="chip">{{ sel.sub }}</span>
@@ -472,6 +489,13 @@ input,textarea{font:inherit;color:inherit}
           <h3>النسب الكامل</h3>
           <p class="nasab">{{ sel.nasab }}</p>
           <button class="link" @click="copy(sel.nasab)">نسخ النسب</button>
+        </section>
+
+        <section v-if="sel.motherChildren.length" class="p-sec">
+          <h3>أبناؤها المسجّلون تحت آبائهم ({{ ar(sel.motherChildren.length) }})</h3>
+          <div class="kids">
+            <button v-for="c in sel.motherChildren" :key="c.id" class="kid" @click="goTo(c.id)">{{ c.title }}</button>
+          </div>
         </section>
 
         <section v-if="sel.children.length" class="p-sec">
@@ -545,6 +569,7 @@ input,textarea{font:inherit;color:inherit}
       <div v-if="loaded" class="stage" :class="{ animating }" :style="stageStyle">
         <svg class="edges" :width="layout.x1" :height="layout.y1">
           <path v-for="e in edges" :key="e.id" :d="e.d" :class="{ lineage: e.lineage }"/>
+          <path v-for="e in motherEdges" :key="e.id" :d="e.d" class="mother-link"/>
         </svg>
 
         <div v-for="p in placed" :key="p.id" class="node" :data-id="p.id"
@@ -656,6 +681,7 @@ input,textarea{font:inherit;color:inherit}
           <li>الحيّ يأخذ نصيبه كاملاً، ولا يأخذ أبناؤه شيئاً ما دام حياً.</li>
           <li>المتوفى يُقسم نصيبه بالتساوي على أبنائه وبناته، والبنت كالابن.</li>
           <li>المتوفى الذي ليس له ذرية على قيد الحياة يذهب نصيبه إلى إخوته وأخواته.</li>
+          <li>نصيب الأم المتوفاة من العائلة يذهب لأبنائها، ومنهم المسجّلون تحت آبائهم مع ربطهم بها — فقد يستلم الشخص من جهتين.</li>
           <li>المبالغ مقرّبة إلى هللتين، ومجموعها يساوي المبلغ كاملاً.</li>
         </ol>
       </details>
@@ -665,10 +691,10 @@ input,textarea{font:inherit;color:inherit}
           <h3>شجرة التوزيع <small>حدّد الحيّ والمتوفى</small></h3>
           <p class="inc-sub">أي تغيير في الحالة يُحفظ في family.json مثل بقية التعديلات.</p>
           <ul class="dist-tree">
-            <li v-for="r in distRows" :key="r.id" class="drow" :class="'k-' + r.kind" :style="{ paddingInlineStart: (r.depth * 18) + 'px' }">
+            <li v-for="r in distRows" :key="r.key" class="drow" :class="'k-' + r.kind" :style="{ paddingInlineStart: (r.depth * 18) + 'px' }">
               <button v-if="r.kids" class="dcaret" :aria-expanded="!r.closed" :aria-label="r.closed ? 'إظهار الأبناء' : 'إخفاء الأبناء'" @click="toggleDist(r)">{{ r.closed ? '◂' : '▾' }}</button>
               <span v-else></span>
-              <span class="dname">{{ r.title }}</span>
+              <span class="dname">{{ r.title }}<span v-if="r.via" class="via">عن الأم</span></span>
               <div class="seg mini" role="radiogroup" :aria-label="'حالة ' + r.title">
                 <button type="button" role="radio" :aria-checked="!r.dead" :class="{ on: !r.dead }" @click="setStatus(r.id, false)">{{ r.gender === 'f' ? 'حية' : 'حي' }}</button>
                 <button type="button" role="radio" :aria-checked="r.dead" :class="{ on: r.dead, dead: r.dead }" @click="setStatus(r.id, true)">{{ r.gender === 'f' ? 'متوفاة' : 'متوفى' }}</button>
@@ -678,6 +704,7 @@ input,textarea{font:inherit;color:inherit}
                 <template v-else-if="r.kind === 'passes'">نصيبه {{ fracText(r.share) }} ← يُقسم على {{ ar(r.eligible) }} من {{ r.gender === 'f' ? 'أبنائها' : 'أبنائه' }}</template>
                 <template v-else-if="r.kind === 'none'">لا ذرية حيّة — {{ r.gender === 'f' ? 'نصيبها' : 'نصيبه' }} لإخوته</template>
                 <template v-else>لا يستحق الآن — النصيب عند {{ r.blocker }}</template>
+                <span v-if="r.alsoCents" class="also">يستلم {{ money(r.alsoCents) }} من جهة أخرى</span>
               </span>
             </li>
           </ul>
@@ -691,7 +718,7 @@ input,textarea{font:inherit;color:inherit}
             <tbody>
               <tr v-for="(r, i) in dist.recipients" :key="r.id">
                 <td class="idx">{{ ar(i + 1) }}</td>
-                <td><span class="rn">{{ r.title }}</span><span class="rs">{{ r.nasab }}</span></td>
+                <td><span class="rn">{{ r.title }}</span><span class="rs">{{ r.nasab }}</span><span v-if="r.paths > 1" class="rs also">من {{ ar(r.paths) }} جهات (الأب والأم)</span></td>
                 <td class="num">{{ fracText(r.share) }}<br><span class="rs">{{ percent(r.share) }}</span></td>
                 <td class="num"><b>{{ money(r.cents) }}</b></td>
               </tr>
@@ -723,6 +750,23 @@ input,textarea{font:inherit;color:inherit}
         </li>
       </ol>
       <button v-if="modal.rows.length < MAX_ROWS" type="button" class="link add-row" @click="addRow()">+ إضافة اسم آخر</button>
+      <div class="field mother-field">
+        <span>{{ modal.mode === 'add' ? 'أم الأبناء' : 'الأم' }} <small>(اختياري — إن كانت من العائلة)</small></span>
+        <div v-if="modal.mother" class="mother-chip">
+          <b>{{ motherOf(modal.mother).title }}</b><span>{{ motherOf(modal.mother).short }}</span>
+          <button type="button" aria-label="إزالة الأم" title="إزالة" @click="modal.mother = ''">×</button>
+        </div>
+        <template v-else>
+          <input v-model="motherQuery" placeholder="ابحث باسم الأم…" autocomplete="off" aria-label="ابحث عن الأم"
+                 @focus="motherFocus = true" @blur="motherFocus = false" @keydown.enter.prevent="motherResults[0] && pickMother(motherResults[0].id)">
+          <ul v-if="motherFocus && motherQuery.trim() && motherResults.length" class="results">
+            <li v-for="r in motherResults" :key="r.id">
+              <button type="button" @mousedown.prevent="pickMother(r.id)"><b>{{ r.title }}</b><span>{{ r.short }}</span><em>الجيل {{ ar(r.gen) }}</em></button>
+            </li>
+          </ul>
+          <div v-else-if="motherFocus && motherQuery.trim()" class="results empty">لا توجد امرأة بهذا الاسم في الشجرة</div>
+        </template>
+      </div>
       <div class="d-actions">
         <button type="submit" class="btn primary" :disabled="!validRows.length">{{ validRows.length > 1 ? 'حفظ ' + ar(validRows.length) + ' أبناء' : 'حفظ' }}</button>
         <button type="button" class="btn" @click="modal = null">إلغاء</button>
@@ -750,6 +794,23 @@ input,textarea{font:inherit;color:inherit}
         <label class="field">الوفاة
           <input v-model="modal.form.death" maxlength="40" placeholder="اتركه فارغاً إن كان حيّاً" autocomplete="off">
         </label>
+      </div>
+      <div class="field mother-field">
+        <span>{{ modal.mode === 'add' ? 'أم الأبناء' : 'الأم' }} <small>(اختياري — إن كانت من العائلة)</small></span>
+        <div v-if="modal.mother" class="mother-chip">
+          <b>{{ motherOf(modal.mother).title }}</b><span>{{ motherOf(modal.mother).short }}</span>
+          <button type="button" aria-label="إزالة الأم" title="إزالة" @click="modal.mother = ''">×</button>
+        </div>
+        <template v-else>
+          <input v-model="motherQuery" placeholder="ابحث باسم الأم…" autocomplete="off" aria-label="ابحث عن الأم"
+                 @focus="motherFocus = true" @blur="motherFocus = false" @keydown.enter.prevent="motherResults[0] && pickMother(motherResults[0].id)">
+          <ul v-if="motherFocus && motherQuery.trim() && motherResults.length" class="results">
+            <li v-for="r in motherResults" :key="r.id">
+              <button type="button" @mousedown.prevent="pickMother(r.id)"><b>{{ r.title }}</b><span>{{ r.short }}</span><em>الجيل {{ ar(r.gen) }}</em></button>
+            </li>
+          </ul>
+          <div v-else-if="motherFocus && motherQuery.trim()" class="results empty">لا توجد امرأة بهذا الاسم في الشجرة</div>
+        </template>
       </div>
       <label class="field">ملاحظات
         <textarea v-model="modal.form.note" rows="2" maxlength="400" placeholder="اختياري"></textarea>
@@ -827,7 +888,7 @@ const titleOf = n => n.display || (n.name + (n.laqab ? ' ' + n.laqab : ''));
 const nasabNameOf = n => n.nasabName || titleOf(n);
 const cleanDeath = s => (s || '').trim().replace(/^(ت|توفي|توفى)\.?\s+/, '');
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
-const EDITABLE = ['name', 'laqab', 'gender', 'birth', 'death', 'note'];
+const EDITABLE = ['name', 'laqab', 'gender', 'birth', 'death', 'note', 'mother'];
 
 // عضو يُضاف من الواجهة: نحفظ الحقول المسموح بها فقط
 function cleanMember(n) {
@@ -838,6 +899,8 @@ function cleanMember(n) {
   if (birth) m.birth = birth;
   if (death) m.death = death;
   if (note) m.note = note;
+  const mother = str(n.mother, 40);
+  if (mother) m.mother = mother;
   if (n.addedAt) m.addedAt = str(n.addedAt, 30);
   return m;
 }
@@ -939,6 +1002,7 @@ createApp({
             while (grew) { grew = false; result.forEach(x => { if (x.parent && gone.has(x.parent) && !gone.has(x.id)) { gone.add(x.id); grew = true; } }); }
             result = result.filter(x => !gone.has(x.id));
             gone.forEach(id => map.delete(id));
+            result.forEach(x => { if (x.mother && gone.has(x.mother)) delete x.mother; });
           }
         }
       }
@@ -1089,6 +1153,34 @@ createApp({
       return out;
     });
 
+    // الأبناء المرتبطون بأمهم (من العائلة)
+    const motherKids = computed(() => {
+      const m = new Map();
+      members.value.forEach(n => {
+        if (!n.mother || !byId.value.has(n.mother)) return;
+        if (!m.has(n.mother)) m.set(n.mother, []);
+        m.get(n.mother).push(n.id);
+      });
+      return m;
+    });
+    // خط متقطع بين الأم وابنها يظهر عند تحديد أحدهما
+    const motherEdges = computed(() => {
+      const id = selectedId.value, L = layout.value, out = [];
+      if (!id || !byId.value.has(id)) return out;
+      const pairs = [];
+      const n = byId.value.get(id);
+      if (n.mother) pairs.push([n.mother, id]);
+      (motherKids.value.get(id) || []).forEach(c => pairs.push([id, c]));
+      pairs.forEach(([mo, ch]) => {
+        const a = L.pos.get(mo), b = L.pos.get(ch);
+        if (!a || !b || byId.value.get(ch).parent === mo) return;
+        const x1 = a.x, y1 = a.y + a.h, x2 = b.x, y2 = b.y;
+        const dy = Math.max(80, Math.abs(y2 - y1) / 2);
+        out.push({ id: mo + '~' + ch, d: `M${x1},${y1}C${x1},${y1 + dy} ${x2},${y2 - dy} ${x2},${y2}` });
+      });
+      return out;
+    });
+
     const edges = computed(() => {
       const out = [], L = layout.value;
       L.pos.forEach((p, id) => {
@@ -1139,6 +1231,8 @@ createApp({
       const kidIds = kidsMap.value.get(n.id) || [];
       return {
         ...n, title: titleOf(n), gen: genOf(n.id), nasab: nasabOf(n), childCount: kidIds.length, dead: isDead(n),
+        motherTitle: n.mother && byId.value.has(n.mother) ? titleOf(byId.value.get(n.mother)) + ' ' + conn('f').trim() + ' ' + chainFrom(byId.value.get(n.mother).parent, 2) : '',
+        motherChildren: (motherKids.value.get(n.id) || []).filter(id => byId.value.get(id).parent !== n.id).map(id => ({ id, title: titleOf(byId.value.get(id)) + ' ' + conn(byId.value.get(id).gender).trim() + ' ' + titleOf(byId.value.get(byId.value.get(id).parent)) })),
         children: kidIds.map(id => ({ id, title: titleOf(byId.value.get(id)) })),
         ancestors,
       };
@@ -1411,85 +1505,96 @@ createApp({
       const [i, f = ''] = t.split('.');
       return { cents: BigInt(i) * 100n + BigInt((f + '00').slice(0, 2)), error: '' };
     });
+    // أبناء الشخص في التوزيع: أبناؤه المسجّلون تحته، ولِلأم أيضاً أبناؤها المرتبطون بها
+    const incomeKids = id => {
+      const own = kidsMap.value.get(id) || [];
+      const viaMother = (motherKids.value.get(id) || []).filter(c => !own.includes(c));
+      return own.concat(viaMother);
+    };
+    const isMotherEdge = (p, c) => byId.value.get(c).parent !== p;
+    const fadd = ([a, b], [c, d]) => { const n = a * d + c * b, dd = b * d, g = gcd(n, dd); return [n / g, dd / g]; };
     const dist = computed(() => {
-      const map = byId.value, kids = id => kidsMap.value.get(id) || [];
+      const map = byId.value;
       const living = new Map();
-      const hasLiving = id => {
+      const hasLiving = (id, seen = new Set()) => {
         if (living.has(id)) return living.get(id);
-        const v = !isDead(map.get(id)) || kids(id).some(hasLiving);
+        if (seen.has(id)) return false;                       // حماية من ربط دائري خاطئ
+        seen.add(id);
+        const v = !isDead(map.get(id)) || incomeKids(id).some(c => hasLiving(c, seen));
         living.set(id, v);
         return v;
       };
-      const nodes = new Map(), recipients = [];
       const roots = INCOME_ROOTS.filter(id => map.has(id));
-      const mark = (id, kind, blocker) => {
-        nodes.set(id, { kind, share: null, blocker });
-        kids(id).forEach(c => mark(c, kind === 'none' ? 'none' : 'waiting', blocker));
-      };
-      const walk = (id, share, root) => {
+      const liveRoots = roots.filter(id => hasLiving(id));
+      const C = amount.value.cents;
+
+      // نتتبّع كل مسار يصل منه المال (عن الأب أو عن الأم)، ونقسم الهللات عند كل قسمة
+      // بحيث يساوي مجموع كل فرع ومجموعة إخوة نصيبها تماماً
+      const paths = new Map();          // مفتاح المسار ← { share, cents }
+      const recip = new Map();          // الشخص ← المجموع من كل الجهات
+      const flow = (id, share, cents, key, root, seen) => {
+        paths.set(key, { share, cents });
         const m = map.get(id);
-        if (!hasLiving(id)) { mark(id, 'none'); return; }
         if (!isDead(m)) {
-          nodes.set(id, { kind: 'recipient', share });
-          recipients.push({ id, share, root });
-          kids(id).forEach(c => mark(c, 'waiting', titleOf(m)));
+          const r = recip.get(id) || { id, share: [0n, 1n], cents: 0n, paths: 0, roots: new Set() };
+          r.share = fadd(r.share, share); r.cents += cents; r.paths += 1; r.roots.add(root);
+          recip.set(id, r);
           return;
         }
-        const elig = kids(id).filter(hasLiving);
-        nodes.set(id, { kind: 'passes', share, eligible: elig.length });
-        const each = fdiv(share, elig.length);
-        kids(id).forEach(c => (elig.includes(c) ? walk(c, each, root) : mark(c, 'none')));
+        const elig = incomeKids(id).filter(c => !seen.has(c) && hasLiving(c));
+        if (!elig.length) return;
+        const n = BigInt(elig.length), q = cents / n, rem = cents % n, each = fdiv(share, elig.length);
+        elig.forEach((c, i) => flow(c, each, q + (BigInt(i) < rem ? 1n : 0n), key + '>' + c, root, new Set([...seen, c])));
       };
-      const liveRoots = roots.filter(hasLiving);
-      roots.forEach(r => (liveRoots.includes(r) ? walk(r, fdiv([1n, 1n], liveRoots.length), r) : mark(r, 'none')));
-
-      // تقسيم المبلغ بالهللات على مستوى كل قسمة: كل فرع ومجموعة إخوة يساوي مجموعها نصيبها تماماً،
-      // والهللة الزائدة (إن وُجدت) تُعطى للأكبر ترتيباً
-      const centsOf = new Map();
-      const split = (cents, ids) => {
-        const n = BigInt(ids.length), q = cents / n, r = cents % n;
-        ids.forEach((id, i) => allot(id, q + (BigInt(i) < r ? 1n : 0n)));
-      };
-      const allot = (id, cents) => {
-        const info = nodes.get(id);
-        if (info.kind === 'recipient') { centsOf.set(id, cents); return; }
-        split(cents, kids(id).filter(c => nodes.get(c).kind === 'recipient' || nodes.get(c).kind === 'passes'));
-      };
-      const C = amount.value.cents;
-      if (liveRoots.length) split(C, liveRoots);
-      recipients.forEach(r => { r.cents = centsOf.get(r.id) || 0n; });
-      recipients.forEach(r => {
+      if (liveRoots.length) {
+        const n = BigInt(liveRoots.length), q = C / n, rem = C % n;
+        liveRoots.forEach((r, i) => flow(r, fdiv([1n, 1n], liveRoots.length), q + (BigInt(i) < rem ? 1n : 0n), r, r, new Set([r])));
+      }
+      const recipients = [...recip.values()].map(r => {
         const m = map.get(r.id);
-        r.title = titleOf(m);
-        r.nasab = m.parent ? (m.gender === 'f' ? 'بنت ' : 'بن ') + chainFrom(m.parent, 3) : '';
-        nodes.get(r.id).cents = r.cents;
+        return { ...r, title: titleOf(m), nasab: m.parent ? (m.gender === 'f' ? 'بنت ' : 'بن ') + chainFrom(m.parent, 3) : '' };
       });
-      const branches = roots.map(id => {
-        const rs = recipients.filter(r => r.root === id);
-        return { id, title: titleOf(map.get(id)), count: rs.length, cents: rs.reduce((a, r) => a + r.cents, 0n) };
-      });
+      const branches = roots.map(id => ({
+        id, title: titleOf(map.get(id)),
+        count: recipients.filter(r => r.roots.has(id)).length,
+        cents: (paths.get(id) || { cents: 0n }).cents,
+      }));
       return {
-        roots, nodes, recipients, branches, total: C,
+        roots, paths, recip, recipients, branches, total: C, hasLiving,
         rootNames: roots.map(id => titleOf(map.get(id))).join(' و'),
       };
     });
     const distToggled = ref(new Set());
     const distRows = computed(() => {
-      const out = [], D = dist.value, kids = id => kidsMap.value.get(id) || [];
-      const add = (id, depth) => {
-        const m = byId.value.get(id), info = D.nodes.get(id) || { kind: 'none' };
-        const n = kids(id).length;
-        const defClosed = n > 0 && info.kind !== 'passes';
-        const closed = defClosed !== distToggled.value.has(id);
-        out.push({ id, depth, title: titleOf(m), gender: m.gender, dead: isDead(m), kids: n, closed, ...info });
-        if (!closed) kids(id).forEach(c => add(c, depth + 1));
+      const out = [], D = dist.value, map = byId.value;
+      const add = (id, depth, key, mode, blocker, via, seen) => {
+        const m = map.get(id);
+        const kids = incomeKids(id).filter(c => !seen.has(c));
+        let kind = mode;
+        if (mode === 'flow') kind = !D.hasLiving(id) ? 'none' : (!isDead(m) ? 'recipient' : 'passes');
+        const path = D.paths.get(key) || {};
+        const total = D.recip.get(id);
+        const row = {
+          key, id, depth, via, blocker, kind, title: titleOf(m), gender: m.gender, dead: isDead(m), kids: kids.length,
+          share: path.share, cents: path.cents,
+          eligible: kind === 'passes' ? kids.filter(c => D.hasLiving(c)).length : 0,
+          alsoCents: total && kind !== 'recipient' ? total.cents : (total && total.paths > 1 && path.cents !== undefined ? total.cents - path.cents : 0n),
+        };
+        const defClosed = kids.length > 0 && kind !== 'passes';
+        row.closed = defClosed !== distToggled.value.has(key);
+        out.push(row);
+        if (row.closed) return;
+        kids.forEach(c => {
+          const childMode = kind === 'passes' ? (D.hasLiving(c) ? 'flow' : 'none') : kind === 'recipient' ? 'waiting' : kind;
+          add(c, depth + 1, key + '>' + c, childMode, kind === 'recipient' ? row.title : blocker, isMotherEdge(id, c), new Set([...seen, c]));
+        });
       };
-      D.roots.forEach(r => add(r, 0));
+      D.roots.forEach(r => add(r, 0, r, 'flow', '', false, new Set([r])));
       return out;
     });
     function toggleDist(r) {
       const s = new Set(distToggled.value);
-      if (s.has(r.id)) s.delete(r.id); else s.add(r.id);
+      if (s.has(r.key)) s.delete(r.key); else s.add(r.key);
       distToggled.value = s;
     }
     const moneyFmt = new Intl.NumberFormat('ar-SA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1522,6 +1627,41 @@ createApp({
     }
     function printIncome() { window.print(); }
 
+    // ---------- اختيار الأم ----------
+    const motherQuery = ref('');
+    const motherFocus = ref(false);
+    const motherOf = id => {
+      const m = byId.value.get(id);
+      return m ? { title: titleOf(m), short: m.parent ? 'بنت ' + chainFrom(m.parent, 3) : '' } : { title: '', short: '' };
+    };
+    // لا يصح أن تكون الأم هي الشخص نفسه أو من ذريته (عن الأب أو عن الأم)
+    function blockedMothers(id) {
+      const out = new Set();
+      if (!id) return out;
+      const stack = [id];
+      while (stack.length) {
+        const x = stack.pop();
+        if (out.has(x)) continue;
+        out.add(x);
+        incomeKids(x).forEach(c => stack.push(c));
+      }
+      return out;
+    }
+    const motherResults = computed(() => {
+      const m = modal.value, q = norm(motherQuery.value);
+      if (!m || !q) return [];
+      const blocked = blockedMothers(m.mode === 'edit' ? m.id : null);
+      const out = [];
+      for (const n of members.value) {
+        if (n.gender !== 'f' || n.spouse || blocked.has(n.id)) continue;
+        if (!norm(titleOf(n)).includes(q) && !norm(nasabOf(n, 4)).includes(q)) continue;
+        out.push({ id: n.id, title: titleOf(n), gen: genOf(n.id), short: n.parent ? 'بنت ' + chainFrom(n.parent, 3) : '' });
+        if (out.length >= 12) break;
+      }
+      return out;
+    });
+    function pickMother(id) { modal.value.mother = id; motherQuery.value = ''; motherFocus.value = false; }
+
     const MAX_ROWS = 30;
     let rowKey = 0;
     const newRow = (name = '', gender = 'm') => ({ key: ++rowKey, name, gender });
@@ -1533,7 +1673,8 @@ createApp({
       });
     }
     function openAdd(parentId) {
-      modal.value = { mode: 'add', parent: parentId, rows: [newRow()] };
+      modal.value = { mode: 'add', parent: parentId, rows: [newRow()], mother: '' };
+      motherQuery.value = '';
       focusRow(0);
     }
     function addRow() {
@@ -1583,7 +1724,8 @@ createApp({
     function openEdit(id) {
       const n = byId.value.get(id);
       if (!n || n.verified) return;
-      modal.value = { mode: 'edit', id, form: { name: n.name, laqab: n.laqab || '', gender: n.gender, birth: n.birth || '', death: n.death || '', note: n.note || '' } };
+      modal.value = { mode: 'edit', id, mother: n.mother || '', form: { name: n.name, laqab: n.laqab || '', gender: n.gender, birth: n.birth || '', death: n.death || '', note: n.note || '' } };
+      motherQuery.value = '';
       focusName();
     }
     const parentShort = computed(() => (modal.value && modal.value.mode === 'add') ? chainFrom(modal.value.parent, 4) : '');
@@ -1605,7 +1747,7 @@ createApp({
         if (!rows.length) return;
         const stamp = Date.now().toString(36), day = new Date().toISOString().slice(0, 10);
         const added = rows.map((r, i) => cleanMember({
-          name: r.name, gender: r.gender, parent: m.parent, addedAt: day,
+          name: r.name, gender: r.gender, parent: m.parent, addedAt: day, mother: m.mother,
           id: 'm' + stamp + i.toString(36) + Math.random().toString(36).slice(2, 4),
         }));
         expandTo(m.parent);
@@ -1630,7 +1772,7 @@ createApp({
       } else {
         const f = m.form;
         if (!f.name.trim()) return;
-        const fields = cleanMember({ ...f, id: m.id, parent: 'x' });
+        const fields = cleanMember({ ...f, mother: m.mother, id: m.id, parent: 'x' });
         delete fields.id; delete fields.parent;
         ops.value = [...ops.value, { type: 'edit', id: m.id, fields }];
         modal.value = null;
@@ -1874,6 +2016,7 @@ createApp({
       MAX_ROWS, validRows, addRow, removeRow, onRowEnter, onRowBackspace, onRowPaste, rowWarning,
       openAdd, openEdit, saveModal, removeNode, discardChanges, exportData, importData, copy, toggleTheme,
       server, syncing, syncError, login, hasPassword, flush, askPassword, submitLogin, logout, saveLayout,
+      motherEdges, motherQuery, motherFocus, motherResults, motherOf, pickMother,
       view, setStatus, incomeAmount, incomeCurrency, amount, dist, distRows, toggleDist, money, fracText, percent, todayText, exportCsv, printIncome,
     };
   },
