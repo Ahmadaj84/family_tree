@@ -1122,8 +1122,9 @@ createApp({
         const isBox = useBox && id === BOX_START;
         const ks = isBox ? vis(boxTail) : vis(id);
         ks.forEach(measure);
-        // الصندوق يحجز عرضه فقط، وذرية آخره تتوسّط تحته (فتبقى أعلى الشجرة متقاربة)
-        const W = isBox ? boxW : Math.max(sizeOf(map.get(id))[0], kidsWidth(ks));
+        // الصندوق لا يحجز إلا عرض بطاقة واحدة عند أبيه، فيبقى أعلى الشجرة متقارباً،
+        // ثم يُوضع الصندوق في منتصف الشجرة بعد ترتيب ما فوقه
+        const W = isBox ? cellW : Math.max(sizeOf(map.get(id))[0], kidsWidth(ks));
         widths.set(id, W);
         return W;
       };
@@ -1137,17 +1138,8 @@ createApp({
       const place = (id, left, y) => {
         const W = widths.get(id);
         if (useBox && id === BOX_START) {
-          const bl = left + (W - boxW) / 2;
-          box.forEach((cid, i) => {
-            const r = Math.floor(i / boxCols), c = i % boxCols;
-            const xi = r % 2 === 0 ? boxCols - 1 - c : c;        // صف من اليمين، والذي يليه من اليسار
-            const [w, h] = sizeOf(map.get(cid));
-            pos.set(cid, { x: bl + xi * (cellW + BOX_GAP) + cellW / 2, y: y + r * ROW_H, w, h });
-            if (c > 0) side.add(cid);
-          });
-          const ks = vis(boxTail);
-          if (ks.length) placeKids(ks, left, W, y + boxRows * ROW_H);
-          return pos.get(BOX_START).x;                          // الأب يقف فوق أول الصندوق
+          boxY = y;                                              // يُوضع لاحقاً في المنتصف
+          return left + W / 2;
         }
         const [w, h] = sizeOf(map.get(id));
         const ks = vis(id);
@@ -1159,7 +1151,24 @@ createApp({
         pos.set(id, { x, y, w, h });
         return x;
       };
+      let boxY = null;
       place(root, PAD, PAD);
+      if (useBox && boxY !== null) {
+        // الصندوق يتوسّط تحت أصل الشجرة، وأبناء آخره (عقيل وإخوته) يتوسّطون تحته هو
+        const bl = pos.get(root).x - boxW / 2;
+        box.forEach((cid, i) => {
+          const r = Math.floor(i / boxCols), c = i % boxCols;
+          const xi = r % 2 === 0 ? boxCols - 1 - c : c;          // صف من اليمين، والذي يليه من اليسار
+          const [w, h] = sizeOf(map.get(cid));
+          pos.set(cid, { x: bl + xi * (cellW + BOX_GAP) + cellW / 2, y: boxY + r * ROW_H, w, h });
+          if (c > 0) side.add(cid);
+        });
+        const ks = vis(boxTail);
+        if (ks.length) {
+          const kw = kidsWidth(ks);
+          placeKids(ks, pos.get(boxTail).x - kw / 2, kw, boxY + boxRows * ROW_H);
+        }
+      }
       // تحريك البطاقة يحرّك فرعها كاملاً
       const off = effOffsets.value;
       const shift = (id, ax, ay) => {
@@ -1346,22 +1355,22 @@ createApp({
       if (!root) return;
       measureVp();
       viewReady = true;
-      k.value = window.innerWidth < 640 ? 0.8 : 1;
-      let cx = root.x;
-      const L = layout.value, boxIds = [...L.inBox], start = L.pos.get(BOX_START);
-      if (boxIds.length && start) {
-        // أعلى الشجرة (ما قبل علي زين العابدين) في منتصف الشاشة
-        const top = [...L.pos.values()].filter(p => p.y < start.y);
-        cx = (Math.min(...top.map(p => p.x - p.w / 2)) + Math.max(...top.map(p => p.x + p.w / 2))) / 2;
-        // على الشاشات الواسعة: تصغير يكفي لإظهار الصندوق على جانبي المنتصف
-        if (vpSize.value.w >= 700) {
-          const bottom = Math.max(...boxIds.map(id => L.pos.get(id).y));
-          const xs = [...L.pos.values()].filter(p => p.y <= bottom);
-          const half = Math.max(...xs.map(p => Math.max(cx - (p.x - p.w / 2), p.x + p.w / 2 - cx)));
-          k.value = clamp((vpSize.value.w - 60) / (2 * half), 0.5, 1);
-        }
+      const L = layout.value, { w: vw, h: vh } = vpSize.value;
+      const W = L.x1 - L.x0, H = L.y1 - L.y0;
+      const fit = Math.min(vw / W, vh / H, 1);
+      if (fit >= 0.45) {
+        // الشجرة الظاهرة كاملة في منتصف الشاشة
+        k.value = fit;
+        tx.value = (vw - W * fit) / 2 - L.x0 * fit;
+        ty.value = (vh - H * fit) / 2 - L.y0 * fit;
+        return;
       }
-      tx.value = vpSize.value.w / 2 - cx * k.value;
+      // الشاشات الصغيرة: أعلى الشجرة في المنتصف بحجم مقروء
+      k.value = 0.8;
+      const start = L.pos.get(BOX_START);
+      const top = start ? [...L.pos.values()].filter(p => p.y < start.y) : [root];
+      const cx = (Math.min(...top.map(p => p.x - p.w / 2)) + Math.max(...top.map(p => p.x + p.w / 2))) / 2;
+      tx.value = vw / 2 - cx * k.value;
       ty.value = 24 - (root.y - 20) * k.value;
     }
 

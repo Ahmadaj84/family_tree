@@ -7,7 +7,7 @@
     "rootId": "n1"
   },
   "updatedAt": "2026-11-30T09:33:56.700Z",
-  "layout": {"mmx1p8m9btom":[116,-7],"mmx2ypnfc1x5":[-39,1],"mmx1oe266h0j":[10,8],"mmx1qv5dsfch":[-4,4],"mmx1oq78hv9y":[401,8],"mmx1oq3tm986":[-495,8],"mmx1opyenswr":[-474,5],"mmx1nqxeak8z":[-175,1],"mmx1nqtl2wwc":[-2,7],"mmx1nqo3qiyv":[8,2],"mmx1nqk8whjy":[-600,6],"mmx2zfa940j4":[458,3],"mmx1or341mwm":[-141,-1],"mmx1oqys5j3w":[-154,3],"n38":[-101,13],"mmx1nohau6iu":[-14,4],"mmx2ytif806x":[105,2],"mmx2ytif81eo":[75,-2],"mmx1noock4pc":[-12,0],"mmx2yvprm082":[417,-2],"mmx2yvprm14f":[209,1],"mmx1p0q89jkp":[69,-3],"mmx1nr4e6pvs":[61,14]},
+  "layout": {"mmx1p8m9btom":[116,-7],"mmx2ypnfc1x5":[-39,1],"mmx1oe266h0j":[10,8],"mmx1qv5dsfch":[-4,4],"mmx1oq78hv9y":[401,8],"mmx1oq3tm986":[-495,8],"mmx1opyenswr":[-474,5],"mmx1nqxeak8z":[-175,1],"mmx1nqtl2wwc":[-2,7],"mmx1nqo3qiyv":[8,2],"mmx1nqk8whjy":[-600,6],"mmx2zfa940j4":[458,3],"mmx1or341mwm":[-141,-1],"mmx1oqys5j3w":[-154,3],"mmx1nohau6iu":[-14,4],"mmx2ytif806x":[105,2],"mmx2ytif81eo":[75,-2],"mmx1noock4pc":[-12,0],"mmx2yvprm082":[417,-2],"mmx2yvprm14f":[209,1],"mmx1p0q89jkp":[69,-3],"mmx1nr4e6pvs":[61,14]},
   "members": [
     {"id":"n1","parent":null,"name":"محمد","gender":"m","death":"١١هـ بالمدينة المنورة","honor":"ﷺ","display":"سيدنا محمد رسول الله","nasabName":"سيدنا محمد رسول الله ﷺ","special":"prophet","verified":true},
     {"id":"n2","parent":"n1","name":"فاطمة الزهراء","gender":"f","death":"١١هـ بالمدينة","honor":"رضي الله عنها","spouse":{"name":"علي بن أبي طالب","honor":"رضي الله عنه","death":"٤٠هـ بالكوفة"},"verified":true},
