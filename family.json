@@ -11,8 +11,8 @@
       "hash": "9a2a0da587d0353e9cbbded61bb4386264f5a118c235628d05bad6e63a9f85ea"
     }
   },
-  "updatedAt": "2026-11-30T10:45:25.948Z",
-  "layout": {"n4":[35,19]},
+  "updatedAt": "2026-12-03T07:46:10.022Z",
+  "layout": {"n4":[-5,17]},
   "members": [
     {"id":"n1","parent":null,"name":"محمد","gender":"m","death":"١١هـ بالمدينة المنورة","honor":"ﷺ","display":"سيدنا محمد رسول الله","nasabName":"سيدنا محمد رسول الله ﷺ","special":"prophet","verified":true},
     {"id":"n2","parent":"n1","name":"فاطمة الزهراء","gender":"f","death":"١١هـ بالمدينة","honor":"رضي الله عنها","spouse":{"name":"علي بن أبي طالب","honor":"رضي الله عنه","death":"٤٠هـ بالكوفة"},"verified":true},
@@ -79,10 +79,10 @@
     {"id":"mmx1oc54dhll","parent":"mmx1npjk2zk2","name":"حسام","gender":"m","addedAt":"2026-11-29"},
     {"id":"mmx1ocbq4b0r","parent":"mmx1npjk2zk2","name":"ثامر","gender":"m","addedAt":"2026-11-29"},
     {"id":"mmx1ocjaq7p5","parent":"mmx1ocbq4b0r","name":"عبد العزيز","gender":"m","addedAt":"2026-11-29"},
-    {"id":"mmx1ocmunvnb","parent":"mmx1ocbq4b0r","name":"براء","gender":"m","addedAt":"2026-11-29"},
+    {"id":"mmx1ocmunvnb","parent":"mmx1ocbq4b0r","name":"البراء","gender":"m","addedAt":"2026-11-29"},
     {"id":"mmx1ocrw2t45","parent":"mmx1ocbq4b0r","name":"دانه","gender":"f","addedAt":"2026-11-29"},
     {"id":"mmx1ocwv8hh7","parent":"mmx1oc54dhll","name":"ساره","gender":"f","addedAt":"2026-11-29"},
-    {"id":"mmx1od1ra5ss","parent":"mmx1oc54dhll","name":"أحمد","gender":"m","addedAt":"2026-11-29"},
+    {"id":"mmx1od1ra5ss","parent":"mmx1oc54dhll","name":"أحمد","gender":"m","addedAt":"2026-11-29","deceased":true},
     {"id":"mmx1od5tee4g","parent":"mmx1oc54dhll","name":"فرح","gender":"f","addedAt":"2026-11-29"},
     {"id":"mmx1odbvw0ot","parent":"mmx1npbxlqy1","name":"طلال","gender":"m","addedAt":"2026-11-29","deceased":true},
     {"id":"mmx1odhlh5ah","parent":"mmx1odbvw0ot","name":"هنادي","gender":"f","addedAt":"2026-11-29"},
@@ -201,6 +201,8 @@
     {"id":"mmx30fzsf18l","parent":"mmx1noock4pc","name":"أميره","gender":"m","addedAt":"2026-11-30"},
     {"id":"mmx30go9p0of","parent":"mmx1qv5dsfch","name":"هاشم","gender":"m","addedAt":"2026-11-30"},
     {"id":"mmx32picu0cp","parent":"mmx1np1gklqw","name":"نهى","gender":"f","mother":"mmx2ytif806x","addedAt":"2026-11-30"},
-    {"id":"mmx32picu1lr","parent":"mmx1np1gklqw","name":"نهله","gender":"f","mother":"mmx2ytif806x","addedAt":"2026-11-30"}
+    {"id":"mmx32picu1lr","parent":"mmx1np1gklqw","name":"نهله","gender":"f","mother":"mmx2ytif806x","addedAt":"2026-11-30"},
+    {"id":"mmx35gxx10tg","parent":"mmx1qsvpgwo7","name":"شيرين","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx35h8kl0xe","parent":"mmx1odmmula5","name":"طلال","gender":"m","mother":"mmx35gxx10tg","addedAt":"2026-11-30"}
   ]
 }
