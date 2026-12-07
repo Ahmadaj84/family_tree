@@ -11,7 +11,7 @@
       "hash": "9a2a0da587d0353e9cbbded61bb4386264f5a118c235628d05bad6e63a9f85ea"
     }
   },
-  "updatedAt": "2026-12-03T07:46:10.022Z",
+  "updatedAt": "2026-12-07T09:41:58.975Z",
   "layout": {"n4":[-5,17]},
   "members": [
     {"id":"n1","parent":null,"name":"محمد","gender":"m","death":"١١هـ بالمدينة المنورة","honor":"ﷺ","display":"سيدنا محمد رسول الله","nasabName":"سيدنا محمد رسول الله ﷺ","special":"prophet","verified":true},
@@ -195,7 +195,7 @@
     {"id":"mmx30ctm43s7","parent":"mmx1nohau6iu","name":"إيمان","gender":"f","addedAt":"2026-11-30"},
     {"id":"mmx30ctm44ir","parent":"mmx1nohau6iu","name":"حنان","gender":"f","addedAt":"2026-11-30"},
     {"id":"mmx30ctm45gw","parent":"mmx1nohau6iu","name":"بثينة","gender":"f","addedAt":"2026-11-30"},
-    {"id":"mmx30ctm46tu","parent":"mmx1nohau6iu","name":"سلوى","gender":"f","addedAt":"2026-11-30"},
+    {"id":"mmx30ctm46tu","parent":"mmx1nohau6iu","name":"ثروة","gender":"f","addedAt":"2026-11-30"},
     {"id":"mmx30ctm47qd","parent":"mmx1nohau6iu","name":"مصباح","gender":"f","addedAt":"2026-11-30"},
     {"id":"mmx30fzsf0xa","parent":"mmx1noock4pc","name":"خالد","gender":"m","addedAt":"2026-11-30"},
     {"id":"mmx30fzsf18l","parent":"mmx1noock4pc","name":"أميره","gender":"m","addedAt":"2026-11-30"},
@@ -203,6 +203,10 @@
     {"id":"mmx32picu0cp","parent":"mmx1np1gklqw","name":"نهى","gender":"f","mother":"mmx2ytif806x","addedAt":"2026-11-30"},
     {"id":"mmx32picu1lr","parent":"mmx1np1gklqw","name":"نهله","gender":"f","mother":"mmx2ytif806x","addedAt":"2026-11-30"},
     {"id":"mmx35gxx10tg","parent":"mmx1qsvpgwo7","name":"شيرين","gender":"f","addedAt":"2026-11-30"},
-    {"id":"mmx35h8kl0xe","parent":"mmx1odmmula5","name":"طلال","gender":"m","mother":"mmx35gxx10tg","addedAt":"2026-11-30"}
+    {"id":"mmx35h8kl0xe","parent":"mmx1odmmula5","name":"طلال","gender":"m","mother":"mmx35gxx10tg","addedAt":"2026-11-30"},
+    {"id":"mmxd2wh7k0l5","parent":"mmx1qmfsgqb3","name":"أدم","gender":"m","addedAt":"2026-12-07"},
+    {"id":"mmxd2yass0z4","parent":"mmx1ofm3e4tm","name":"ساره","gender":"f","addedAt":"2026-12-07"},
+    {"id":"mmxd2yass1n9","parent":"mmx1ofm3e4tm","name":"سلافه","gender":"f","addedAt":"2026-12-07"},
+    {"id":"mmxd2zrak0r7","parent":"mmx1qv5dsfch","name":"رواء","gender":"f","addedAt":"2026-12-07"}
   ]
 }
