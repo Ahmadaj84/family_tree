@@ -979,6 +979,12 @@ const GAP_X = 30, ROW_H = 138, PAD = 70, MIN_K = 0.1, MAX_K = 2.5;
 // الترتيب الافتراضي: سلسلة النسب من علي زين العابدين إلى علوي تُرتَّب في صندوق
 // على شكل صفوف متعرّجة (كما في المشجرة الأصلية)
 const BOX_START = 'n4', BOX_END = 'n37', BOX_COLS = 6, BOX_GAP = 46;
+// فروع جانبية تتفرّع من الصندوق: تُرتَّب في صندوق ثانٍ على يسار الصندوق الأول،
+// وكل جيل منها في صف الجيل نفسه من السلسلة الأصلية (مثلاً فرع السقاف من محمد الفقيه المقدم)
+const SIDE_BOXES = [{ start: 's19', end: 's39' }];
+const SIDE_BOX_GAP = 120;
+// فروع مطوية عند فتح الصفحة
+const DEFAULT_FOLDED = ['s19'];
 // عند فتح الصفحة: كل أفراد هذا الجيل (٣٨: عقيل وإخوته) وكل الفروع تحتهم مطوية، فتُفتح واحداً واحداً
 const DEFAULT_FOLD_GEN = 38;
 const MINI_W = 120, MINI_H = 190;
@@ -1155,35 +1161,47 @@ createApp({
     });
 
     // ---------- layout: ترتيب تلقائي + إزاحات التحريك ----------
+    // الطريق من start نزولاً إلى end (أو null إذا لم يكن end من ذريته)
+    function pathBetween(start, end) {
+      const map = byId.value, path = [];
+      let cur = map.get(end);
+      while (cur) { path.push(cur.id); if (cur.id === start) return path.reverse(); cur = cur.parent ? map.get(cur.parent) : null; }
+      return null;
+    }
+
     const layout = computed(() => {
-      const empty = { pos: new Map(), vis: () => [], side: new Set(), inBox: new Set(), x0: 0, y0: 0, x1: 1, y1: 1 };
+      const empty = { pos: new Map(), vis: () => [], side: new Set(), branch: new Set(), inBox: new Set(), x0: 0, y0: 0, x1: 1, y1: 1 };
       const map = byId.value, root = rootId.value;
       if (!map.has(root)) return empty;
       const col = collapsed.value;
       const vis = id => col.has(id) ? [] : (kidsMap.value.get(id) || []);
-      // سلسلة الصندوق: من BOX_START ما دام لكل فرد ابن ظاهر واحد، حتى BOX_END
-      const box = [];
-      if (map.has(BOX_START)) {
-        let cur = BOX_START;
-        box.push(cur);
-        while (cur !== BOX_END) {
-          const ks = vis(cur);
-          if (ks.length !== 1) break;
-          cur = ks[0];
-          box.push(cur);
+      // سلسلة صندوق: الطريق من start إلى end، ما دام لكل فرد عليه ابن ظاهر واحد هو التالي
+      // (رأس الفرع الجانبي لا يُحسب)، ويتوقف عند أول فرد مطوي
+      const sideStarts = new Set(SIDE_BOXES.map(b => b.start));
+      const chainOf = (start, end) => {
+        const path = pathBetween(start, end);
+        if (!path) return [];
+        const out = [path[0]];
+        for (let i = 0; i < path.length - 1; i++) {
+          const ks = vis(path[i]).filter(k => !sideStarts.has(k));
+          if (ks.length !== 1 || ks[0] !== path[i + 1]) break;
+          out.push(path[i + 1]);
         }
-      }
+        return out;
+      };
+      const box = chainOf(BOX_START, BOX_END);
       const useBox = box.length >= 3;
       const boxCols = Math.min(BOX_COLS, box.length), boxRows = Math.ceil(box.length / boxCols);
       const cellW = SIZES.node[0], boxW = boxCols * cellW + (boxCols - 1) * BOX_GAP;
       const boxTail = useBox ? box[box.length - 1] : null;
-      const side = new Set(), inBox = new Set(useBox ? box.slice(0, -1) : []);
+      const tailKids = id => vis(id).filter(k => !sideStarts.has(k));
+      const side = new Set(), branch = new Set(), inBox = new Set(useBox ? box.slice(0, -1) : []);
 
       const widths = new Map();
       const kidsWidth = ks => ks.reduce((s, c, i) => s + widths.get(c) + (i ? GAP_X : 0), 0);
       const measure = id => {
         const isBox = useBox && id === BOX_START;
-        const ks = isBox ? vis(boxTail) : vis(id);
+        const ks = isBox ? tailKids(boxTail) : vis(id);
         ks.forEach(measure);
         // الصندوق لا يحجز إلا عرض بطاقة واحدة عند أبيه، فيبقى أعلى الشجرة متقارباً،
         // ثم يُوضع الصندوق في منتصف الشجرة بعد ترتيب ما فوقه
@@ -1226,11 +1244,55 @@ createApp({
           pos.set(cid, { x: bl + xi * (cellW + BOX_GAP) + cellW / 2, y: boxY + r * ROW_H, w, h });
           if (c > 0) side.add(cid);
         });
-        const ks = vis(boxTail);
+        const ks = tailKids(boxTail);
+        const mainBelow = [];
         if (ks.length) {
           const kw = kidsWidth(ks);
           placeKids(ks, pos.get(boxTail).x - kw / 2, kw, boxY + boxRows * ROW_H);
+          const walk = id => { mainBelow.push(id); vis(id).forEach(walk); };
+          ks.forEach(walk);
         }
+
+        // الصناديق الجانبية: كل جيل في صف جيله من الصندوق الأول، على يساره
+        const g0 = genOf(BOX_START);
+        const inMain = new Set(box);
+        SIDE_BOXES.forEach(sb => {
+          const head = map.get(sb.start);
+          if (!head || !inMain.has(head.parent) || !vis(head.parent).includes(sb.start)) return;
+          const chain = chainOf(sb.start, sb.end);
+          if (!chain.length) return;
+          const cellOf = id => {
+            const idx = genOf(id) - g0, r = Math.floor(idx / BOX_COLS), c = idx % BOX_COLS;
+            return { r, c, xi: r % 2 === 0 ? BOX_COLS - 1 - c : c };
+          };
+          const fullW = BOX_COLS * cellW + (BOX_COLS - 1) * BOX_GAP;
+          const sideLeft = bl - SIDE_BOX_GAP - fullW;
+          branch.add(sb.start);
+          chain.forEach((cid, i) => {
+            const { r, c, xi } = cellOf(cid);
+            const [w, h] = sizeOf(map.get(cid));
+            // وهو مطوي: بطاقة الرأس وحدها ملاصقة للصندوق الأول حتى لا تتّسع الشجرة
+            const x = chain.length === 1 ? bl - SIDE_BOX_GAP / 2 - cellW / 2 : sideLeft + xi * (cellW + BOX_GAP) + cellW / 2;
+            pos.set(cid, { x, y: boxY + r * ROW_H, w, h });
+            if (i > 0 && c > 0) side.add(cid);
+            if (i < chain.length - 1) inBox.add(cid);
+          });
+          // ذرية آخر الصندوق الجانبي تحته، بعيداً عن ذرية الصندوق الأول
+          const stail = chain[chain.length - 1], sks = tailKids(stail);
+          if (!sks.length) return;
+          sks.forEach(measure);
+          const kw = kidsWidth(sks), tp = pos.get(stail);
+          placeKids(sks, tp.x - kw / 2, kw, tp.y + ROW_H);
+          const mine = [];
+          const walk = id => { mine.push(id); vis(id).forEach(walk); };
+          sks.forEach(walk);
+          if (mainBelow.length) {
+            const minMain = Math.min(...mainBelow.map(id => pos.get(id).x - pos.get(id).w / 2));
+            const maxMine = Math.max(...mine.map(id => pos.get(id).x + pos.get(id).w / 2));
+            const dx = Math.min(0, minMain - 2 * GAP_X - maxMine);
+            if (dx) mine.forEach(id => { pos.get(id).x += dx; });
+          }
+        });
       }
       // تحريك البطاقة يحرّك فرعها كاملاً
       const off = effOffsets.value;
@@ -1242,7 +1304,7 @@ createApp({
       shift(root, 0, 0);
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       pos.forEach(p => { x0 = Math.min(x0, p.x - p.w / 2); x1 = Math.max(x1, p.x + p.w / 2); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y + p.h); });
-      return { pos, vis, side, inBox, x0: x0 - PAD, y0: y0 - PAD, x1: x1 + PAD, y1: y1 + PAD };
+      return { pos, vis, side, branch, inBox, x0: x0 - PAD, y0: y0 - PAD, x1: x1 + PAD, y1: y1 + PAD };
     });
 
     const lineageSet = computed(() => {
@@ -1300,6 +1362,12 @@ createApp({
       L.pos.forEach((p, id) => {
         L.vis(id).forEach(cid => {
           const c = L.pos.get(cid);
+          if (L.branch.has(cid) && Math.abs(c.y - p.y) < 1) {
+            // من أعلى البطاقة عبر الفراغ فوق الصف إلى رأس الفرع الجانبي
+            const gy = c.y - (ROW_H - c.h) / 2;
+            out.push({ id: id + '>' + cid, d: `M${p.x},${p.y}V${gy}H${c.x}V${c.y}`, lineage: lineageSet.value.has(cid) });
+            return;
+          }
           if (L.side.has(cid)) {
             // داخل الصندوق: خط أفقي من جانب البطاقة إلى جانب التي تليها
             const dir = c.x < p.x ? -1 : 1;
@@ -2000,7 +2068,9 @@ createApp({
       if (first) {
         // نطوي كل من له أبناء من الجيل الافتراضي فما دونه
         const s = new Set();
-        genMap.value.forEach((g, id) => { if (g >= DEFAULT_FOLD_GEN && (kidsMap.value.get(id) || []).length) s.add(id); });
+        const onBox = new Set([...(pathBetween(BOX_START, BOX_END) || []), ...SIDE_BOXES.flatMap(sb => pathBetween(sb.start, sb.end) || [])]);
+        genMap.value.forEach((g, id) => { if (g >= DEFAULT_FOLD_GEN && !onBox.has(id) && (kidsMap.value.get(id) || []).length) s.add(id); });
+        DEFAULT_FOLDED.forEach(id => { if (byId.value.has(id) && (kidsMap.value.get(id) || []).length) s.add(id); });
         collapsed.value = s;
       }
       if (first && view.value === 'tree') nextTick(initView);
